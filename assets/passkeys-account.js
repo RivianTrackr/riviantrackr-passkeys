@@ -728,7 +728,7 @@
 
 		/**
 		 * Wheels the guide lists for the chosen model (by label or group), factory first, then aftermarket, then "another wheel".
-		 * Two wheels with the same name show their stock size so they read differently.
+		 * Two wheels with the same name show their sizes so they read differently.
 		 */
 		function fillWheelOptions(row) {
 			var pick = row.querySelector('[data-rtpk-wheel-pick]');
@@ -753,7 +753,7 @@
 				var og = document.createElement('optgroup');
 				og.label = group[1];
 				matches.forEach(function (w) {
-					og.appendChild(option(String(w.id), seen[w.name] > 1 ? w.name + ' · ' + w.sizes[0] : w.name));
+					og.appendChild(option(String(w.id), seen[w.name] > 1 ? w.name + ' · ' + w.sizes.join(', ') : w.name));
 				});
 				pick.appendChild(og);
 			});

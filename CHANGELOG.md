@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.10.1] - 2026-12-01
 
 ### Fixed
-- **Aftermarket wheel sets can be told apart.** An aftermarket wheel picked from the Tire Guide's list (named generically, like 18" Aftermarket) now shows the "Wheel name (optional)" field. What the member types is kept as the set's `custom_name` (stored and returned by `riviantrackr_garage` next to `name`, which stays the guide's name) and shown on the garage card and in personal-data exports. Factory wheels are unchanged. In the wheel dropdown, wheels that share a name show their stock size. `Garage::validate_vehicle()`, `stored()`, `describe()`, `export()`, `assets/passkeys-account.js`. Tests in `GarageTest` and `tests/js/garage.test.mjs`.
+- **Aftermarket wheel sets can be told apart.** An aftermarket wheel picked from the Tire Guide's list (named generically, like 18" Aftermarket) now shows the "Wheel name (optional)" field. What the member types is kept as the set's `custom_name` (stored and returned by `riviantrackr_garage` next to `name`, which stays the guide's name) and shown on the garage card and in personal-data exports. Factory wheels are unchanged. In the wheel dropdown, wheels that share a name (the guide lists two 18" Aftermarket wheels for the R2) show their sizes. `Garage::validate_vehicle()`, `stored()`, `describe()`, `export()`, `assets/passkeys-account.js`. Tests in `GarageTest` and `tests/js/garage.test.mjs`.
 
 ## [1.10.0] - 2026-12-01
 

@@ -64,7 +64,7 @@ Yes. Set the relying party ID to the parent domain and list each subdomain origi
 == Changelog ==
 
 = 1.10.1 =
-* Aftermarket wheel sets in the garage take a name of their own, shown on the garage card, so two sets on the same aftermarket wheel read differently. Wheels that share a name in the wheel list show their size.
+* Aftermarket wheel sets in the garage take a name of their own, shown on the garage card, so two sets on the same aftermarket wheel read differently. Wheels that share a name in the wheel list, like the two 18" Aftermarket wheels, show their sizes.
 
 = 1.10.0 =
 * Checklists on the site, such as the delivery-day checklist, save members' ticks to their account so they follow them between devices. Included in personal-data exports and removed by erasure requests, account deletion and uninstall.
