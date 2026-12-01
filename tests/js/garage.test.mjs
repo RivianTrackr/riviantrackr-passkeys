@@ -314,7 +314,7 @@ test('an aftermarket wheel from the list takes a name, shown on the card and kep
 	document.querySelector('[data-rtpk-garage-edit]').click();
 	const rows = wheelRows(document);
 	const labels = Array.from(rows[0].querySelectorAll('optgroup')[1].children).map((o) => o.textContent);
-	assert.deepEqual(labels, ['Method 703', '18" Aftermarket · 275/65R18', '18" Aftermarket · 35x12.50R18'], 'same names show their stock size');
+	assert.deepEqual(labels, ['Method 703', '18" Aftermarket · 275/65R18, 285/65R18', '18" Aftermarket · 35x12.50R18'], 'same names show their sizes');
 	const name = (row) => row.querySelector('[data-rtpk-wheel-field="name"]');
 	assert.equal(name(rows[0]).hidden, false, 'an aftermarket wheel asks for a name');
 	assert.equal(name(rows[0]).querySelector('input').value, 'Method 703');
