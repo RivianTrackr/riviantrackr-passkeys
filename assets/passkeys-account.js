@@ -495,7 +495,7 @@
 					if (w.label) {
 						chip.appendChild(el('strong', '', w.label));
 					}
-					chip.appendChild(document.createTextNode([w.name, w.size].filter(Boolean).join(' · ')));
+					chip.appendChild(document.createTextNode([w.name, w.custom_name, w.size].filter(Boolean).join(' · ')));
 					chips.appendChild(chip);
 				});
 				body.appendChild(chips);
@@ -707,6 +707,8 @@
 				if (!set.wheel_id) {
 					sizeInput.value = set.size || '';
 					nameInput.value = set.name || '';
+				} else {
+					nameInput.value = set.custom_name || '';
 				}
 			}
 
@@ -724,7 +726,10 @@
 			return row;
 		}
 
-		/** Wheels the guide lists for the chosen model (by label or group), factory first, then aftermarket, then "another wheel". */
+		/**
+		 * Wheels the guide lists for the chosen model (by label or group), factory first, then aftermarket, then "another wheel".
+		 * Two wheels with the same name show their stock size so they read differently.
+		 */
 		function fillWheelOptions(row) {
 			var pick = row.querySelector('[data-rtpk-wheel-pick]');
 			var model = models[modelSel.value];
@@ -735,6 +740,10 @@
 				return !label || !w.vehicles.length || w.vehicles.indexOf(label) !== -1 || (!!group && w.vehicles.indexOf(group) !== -1);
 			});
 			pick.textContent = '';
+			var seen = {};
+			fits.forEach(function (w) {
+				seen[w.name] = (seen[w.name] || 0) + 1;
+			});
 			pick.appendChild(option('', i18n.garageChooseWheel || 'Choose a wheel'));
 			[[false, i18n.garageRivianWheels || 'Rivian wheels'], [true, i18n.garageAftermarket || 'Aftermarket']].forEach(function (group) {
 				var matches = fits.filter(function (w) { return !!w.third_party === group[0]; });
@@ -744,7 +753,7 @@
 				var og = document.createElement('optgroup');
 				og.label = group[1];
 				matches.forEach(function (w) {
-					og.appendChild(option(String(w.id), w.name));
+					og.appendChild(option(String(w.id), seen[w.name] > 1 ? w.name + ' · ' + w.sizes[0] : w.name));
 				});
 				pick.appendChild(og);
 			});
@@ -756,7 +765,7 @@
 			syncWheel(row);
 		}
 
-		/** Show the size list for a guide wheel, or the free size and name fields for another wheel. */
+		/** Show the size list for a guide wheel, or the free size field for another wheel. Another wheel and an aftermarket one take a name. */
 		function syncWheel(row) {
 			var pick = row.querySelector('[data-rtpk-wheel-pick]');
 			var sizePick = row.querySelector('[data-rtpk-wheel-size-pick]');
@@ -776,7 +785,7 @@
 			sizePick.hidden = !wheel;
 			sizePick.disabled = !wheel || wheel.sizes.length < 2;
 			sizeInput.hidden = !other;
-			nameWrap.hidden = !other;
+			nameWrap.hidden = !other && !(wheel && wheel.third_party);
 			row.querySelector('[data-rtpk-wheel-field="size"]').hidden = !wheel && !other;
 			labelFor(row);
 		}
@@ -831,10 +840,11 @@
 			return toArray(rows.querySelectorAll('[data-rtpk-wheel-row]')).map(function (row) {
 				var pick = row.querySelector('[data-rtpk-wheel-pick]').value;
 				var other = pick === '0';
+				var named = !row.querySelector('[data-rtpk-wheel-field="name"]').hidden;
 				return {
 					wheel_id: other || pick === '' ? 0 : Number(pick),
 					size: other ? row.querySelector('[data-rtpk-wheel-size-input]').value : (pick ? row.querySelector('[data-rtpk-wheel-size-pick]').value : ''),
-					name: other ? row.querySelector('[data-rtpk-wheel-field="name"] input').value : '',
+					name: named ? row.querySelector('[data-rtpk-wheel-field="name"] input').value : '',
 					label: row.querySelector('[data-rtpk-wheel-label]').value
 				};
 			});
