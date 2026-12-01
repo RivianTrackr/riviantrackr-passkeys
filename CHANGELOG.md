@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-01
+
+### Added
+- **Checklists saved to the account.** Checklist pages on the site (the delivery-day checklist first) save ticks in the browser for everyone. For members, `window.riviantrackrChecklists` (printed in the head for signed-in visitors only) gives them a REST endpoint and nonce, and `GET`/`POST account/checklists/{list}` keeps the ticked item ids in user meta (`riviantrackr_passkeys_checklists`). Up to 10 lists of 200 items, 120 saves a minute. A list with nothing ticked is dropped. Included in personal-data exports, removed by erasure requests, account deletion and uninstall.
+
 ## [1.9.2] - 2026-11-17
 
 ### Changed

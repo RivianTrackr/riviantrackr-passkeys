@@ -455,6 +455,8 @@ Namespace `riviantrackr-passkeys/v1`. Logged-in routes require the standard REST
 | POST | `/account/garage/vehicles/{id}` | user | edit a vehicle (same fields) |
 | DELETE | `/account/garage/vehicles/{id}` | user | remove a vehicle; the next one becomes the default |
 | POST | `/account/garage/default` | user | `id`; make a vehicle the default |
+| GET | `/account/checklists/{list}` | user | ticked item ids of a site checklist (`items`, `updated`) |
+| POST | `/account/checklists/{list}` | user | 120/min per user; `items[]` replaces the ticked ids (slugs, at most 200; ten lists per member, oldest dropped) |
 
 ## Hooks
 
