@@ -63,7 +63,7 @@ final class GarageTest extends TestCase {
 		$this->assertSame( 'gen2', $checked['data']['generation'] );
 		$this->assertSame(
 			[
-				[ 'wheel_id' => 3, 'name' => '22" Sport Dark', 'size' => '275/50R22', 'label' => 'Summer' ],
+				[ 'wheel_id' => 3, 'name' => '22" Sport Dark', 'custom_name' => '', 'size' => '275/50R22', 'label' => 'Summer' ],
 			],
 			$checked['data']['wheels']
 		);
@@ -125,6 +125,34 @@ final class GarageTest extends TestCase {
 	public function test_an_aftermarket_wheel_for_another_model_is_refused_but_a_typed_size_is_fine(): void {
 		$this->assertArrayHasKey( 'wheels.0.wheel', $this->check( [ 'wheels' => [ [ 'wheel_id' => 9 ] ] ] )['errors'], 'listed for the R1T only' );
 		$this->assertSame( [], $this->check( [ 'model' => 'r1t', 'wheels' => [ [ 'wheel_id' => 9 ] ] ] )['errors'] );
+	}
+
+	public function test_an_aftermarket_wheel_from_the_guide_keeps_the_members_name(): void {
+		$checked = $this->check(
+			[
+				'model'  => 'r1t',
+				'wheels' => [
+					[ 'wheel_id' => 9, 'name' => '<b>Winter</b> set', 'label' => 'Winter' ],
+					[ 'wheel_id' => 9, 'name' => 'Method 703 18"' ],
+					[ 'wheel_id' => 3, 'name' => 'Ignored' ],
+				],
+			]
+		);
+
+		$this->assertSame( [], $checked['errors'] );
+		$this->assertSame( 'Method 703 18"', $checked['data']['wheels'][0]['name'], 'the guide name stays the name' );
+		$this->assertSame( 'Winter set', $checked['data']['wheels'][0]['custom_name'] );
+		$this->assertSame( '', $checked['data']['wheels'][1]['custom_name'], 'the guide name again is no name of its own' );
+		$this->assertSame( '', $checked['data']['wheels'][2]['custom_name'], 'factory wheels keep the guide name only' );
+		$this->assertArrayHasKey( 'wheels.0.name', $this->check( [ 'model' => 'r1t', 'wheels' => [ [ 'wheel_id' => 9, 'name' => str_repeat( 'a', 61 ) ] ] ] )['errors'] );
+
+		$GLOBALS['rtpk_test_users'][7] = new WP_User( 7, 'jose', 'Jose', 'jose@riviantrackr.test' );
+		Garage::add( 7, $checked['data'] );
+		$wheel = Garage::for_user( 7, $this->wheels )['default']['wheels'][0];
+		$this->assertSame( 'Winter set', $wheel['custom_name'] );
+		$this->assertTrue( $wheel['third_party'] );
+		$values = array_column( Garage::export( 'jose@riviantrackr.test' )['data'][0]['data'], 'value', 'name' );
+		$this->assertStringStartsWith( 'Winter · Method 703 18" · Winter set · 35x12.50R18', $values['Wheels'] );
 	}
 
 	public function test_a_wheel_listed_for_the_group_or_for_everyone_fits(): void {

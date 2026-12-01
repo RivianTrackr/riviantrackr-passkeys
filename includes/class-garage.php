@@ -100,10 +100,11 @@ final class Garage {
 			foreach ( (array) ( $vehicle['wheels'] ?? [] ) as $wheel ) {
 				if ( is_array( $wheel ) && '' !== (string) ( $wheel['size'] ?? '' ) ) {
 					$wheels[] = [
-						'wheel_id' => (int) ( $wheel['wheel_id'] ?? 0 ),
-						'name'     => (string) ( $wheel['name'] ?? '' ),
-						'size'     => (string) $wheel['size'],
-						'label'    => (string) ( $wheel['label'] ?? '' ),
+						'wheel_id'    => (int) ( $wheel['wheel_id'] ?? 0 ),
+						'name'        => (string) ( $wheel['name'] ?? '' ),
+						'custom_name' => (string) ( $wheel['custom_name'] ?? '' ),
+						'size'        => (string) $wheel['size'],
+						'label'       => (string) ( $wheel['label'] ?? '' ),
 					];
 				}
 			}
@@ -133,13 +134,15 @@ final class Garage {
 	 * Software Updates platform and generation, the Tire Guide group, and the
 	 * wheel sets with every tire size the vehicle wears. A wheel still in
 	 * the guide takes the guide's current name (and its stock size if the
-	 * saved one was dropped). Pure.
+	 * saved one was dropped). `custom_name` is what the member called an
+	 * aftermarket wheel picked from the guide (the guide's name is generic,
+	 * like 18" Aftermarket), else empty. Pure.
 	 *
 	 * @param array<string,mixed>               $vehicle    A row from stored().
 	 * @param array<string,array<string,mixed>> $models  Vehicles::models().
 	 * @param array<int,array<string,mixed>>    $wheels     TireGuide::wheels().
 	 * @param string                            $default_id The garage's default.
-	 * @return array{id:string,model:string,model_label:string,year:int,generation:string,generation_label:string,nickname:string,label:string,platform:string,group:string,wheels:array<int,array{wheel_id:int,name:string,size:string,label:string,third_party:bool}>,sizes:string[],is_default:bool}
+	 * @return array{id:string,model:string,model_label:string,year:int,generation:string,generation_label:string,nickname:string,label:string,platform:string,group:string,wheels:array<int,array{wheel_id:int,name:string,custom_name:string,size:string,label:string,third_party:bool}>,sizes:string[],is_default:bool}
 	 */
 	public static function describe( array $vehicle, array $models, array $wheels, string $default_id ): array {
 		$slug  = (string) $vehicle['model'];
@@ -159,6 +162,7 @@ final class Garage {
 			$sets[] = [
 				'wheel_id'    => null !== $known ? (int) $known['id'] : 0,
 				'name'        => null !== $known ? (string) $known['name'] : (string) $set['name'],
+				'custom_name' => (string) ( $set['custom_name'] ?? '' ),
 				'size'        => $size,
 				'label'       => (string) $set['label'],
 				'third_party' => null !== $known ? (bool) $known['third_party'] : false,
@@ -190,8 +194,9 @@ final class Garage {
 	 * Check a vehicle from the garage form. A missing generation is taken
 	 * from the model year; a wheel picked from the guide must be listed for
 	 * the model and takes its stock size unless one of its other sizes was
-	 * chosen; any other wheel needs a tire size. Blank wheel rows are
-	 * skipped. Pure.
+	 * chosen; any other wheel needs a tire size. An aftermarket wheel from
+	 * the guide keeps the name the member typed as `custom_name`. Blank
+	 * wheel rows are skipped. Pure.
 	 *
 	 * @param array<string,mixed>               $input  model, year, generation, nickname, wheels[] (wheel_id, size, name, label).
 	 * @param array<string,array<string,mixed>> $models Vehicles::models().
@@ -233,6 +238,7 @@ final class Garage {
 			$size     = self::normalize_size( (string) ( $row['size'] ?? '' ) );
 			$name     = sanitize_text_field( (string) ( $row['name'] ?? '' ) );
 			$label    = sanitize_text_field( (string) ( $row['label'] ?? '' ) );
+			$custom   = '';
 			$key      = 'wheels.' . $i . '.';
 
 			if ( $wheel_id <= 0 && '' === $size && '' === $name && '' === $label ) {
@@ -255,23 +261,25 @@ final class Garage {
 					$errors[ $key . 'size' ] = __( 'Pick one of the sizes this wheel takes.', 'riviantrackr-passkeys' );
 					continue;
 				}
+				if ( ! empty( $known['third_party'] ) && $name !== (string) $known['name'] ) {
+					$custom = $name;
+				}
 				$name = (string) $known['name'];
-			} else {
-				if ( ! self::is_tire_size( $size ) ) {
-					$errors[ $key . 'size' ] = __( 'Enter the size printed on the tire, like 275/65R18.', 'riviantrackr-passkeys' );
-					continue;
-				}
-				if ( mb_strlen( $name ) > self::WHEEL_MAX ) {
-					/* translators: %d: character limit */
-					$errors[ $key . 'name' ] = sprintf( __( 'Keep the wheel name under %d characters.', 'riviantrackr-passkeys' ), self::WHEEL_MAX );
-				}
+			} elseif ( ! self::is_tire_size( $size ) ) {
+				$errors[ $key . 'size' ] = __( 'Enter the size printed on the tire, like 275/65R18.', 'riviantrackr-passkeys' );
+				continue;
+			}
+			if ( mb_strlen( $wheel_id > 0 ? $custom : $name ) > self::WHEEL_MAX ) {
+				/* translators: %d: character limit */
+				$errors[ $key . 'name' ] = sprintf( __( 'Keep the wheel name under %d characters.', 'riviantrackr-passkeys' ), self::WHEEL_MAX );
 			}
 
 			$sets[] = [
-				'wheel_id' => max( 0, $wheel_id ),
-				'name'     => $name,
-				'size'     => $size,
-				'label'    => $label,
+				'wheel_id'    => max( 0, $wheel_id ),
+				'name'        => $name,
+				'custom_name' => $custom,
+				'size'        => $size,
+				'label'       => $label,
 			];
 		}
 		if ( count( $sets ) > self::MAX_WHEELS ) {
@@ -634,7 +642,7 @@ final class Garage {
 		if ( $user instanceof \WP_User ) {
 			foreach ( self::for_user( $user->ID, [] )['vehicles'] as $vehicle ) {
 				$wheels = array_map(
-					static fn( array $w ): string => trim( implode( ' · ', array_filter( [ $w['label'], $w['name'], $w['size'] ] ) ) ),
+					static fn( array $w ): string => trim( implode( ' · ', array_filter( [ $w['label'], $w['name'], $w['custom_name'], $w['size'] ] ) ) ),
 					$vehicle['wheels']
 				);
 				$data[] = [
