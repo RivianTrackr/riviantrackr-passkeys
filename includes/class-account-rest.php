@@ -27,6 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   POST   account/garage/vehicles/{id} edit a vehicle (same fields)
  *   DELETE account/garage/vehicles/{id} remove a vehicle
  *   POST   account/garage/default       make a vehicle the default (id)
+ *   GET    account/checklists/{list}    ticked items of a checklist
+ *   POST   account/checklists/{list}    replace them (items: string[])
  */
 final class AccountRest {
 
@@ -201,6 +203,29 @@ final class AccountRest {
 					'id' => [
 						'type'     => 'string',
 						'required' => true,
+					],
+				],
+			]
+		);
+		register_rest_route(
+			$ns,
+			'/account/checklists/(?P<list>' . Checklists::ID_REGEX . ')',
+			[
+				[
+					'methods'             => 'GET',
+					'callback'            => [ $this, 'get_checklist' ],
+					'permission_callback' => $auth,
+				],
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'save_checklist' ],
+					'permission_callback' => $auth,
+					'args'                => [
+						'items' => [
+							'type'     => 'array',
+							'required' => true,
+							'items'    => [ 'type' => 'string' ],
+						],
 					],
 				],
 			]
@@ -683,5 +708,33 @@ final class AccountRest {
 				'garage'  => Garage::for_user( $user_id ),
 			]
 		);
+	}
+
+	// ---- checklists ------------------------------------------------------
+
+	/**
+	 * GET account/checklists/{list}.
+	 *
+	 * @param \WP_REST_Request $request list.
+	 * @return \WP_REST_Response
+	 */
+	public function get_checklist( \WP_REST_Request $request ) {
+		$row = Checklists::get( get_current_user_id(), (string) $request->get_param( 'list' ) );
+		return rest_ensure_response( [ 'success' => true ] + $row );
+	}
+
+	/**
+	 * POST account/checklists/{list}: replace the ticked items.
+	 *
+	 * @param \WP_REST_Request $request list, items.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function save_checklist( \WP_REST_Request $request ) {
+		$user_id = get_current_user_id();
+		if ( $this->limiter->is_limited( 'account-checklist', (string) $user_id, 120 ) ) {
+			return new \WP_Error( 'rtpk_rate_limited', __( 'Too many changes. Please wait a minute and try again.', 'riviantrackr-passkeys' ), [ 'status' => 429 ] );
+		}
+		$row = Checklists::save( $user_id, (string) $request->get_param( 'list' ), Checklists::clean_items( $request->get_param( 'items' ) ) );
+		return rest_ensure_response( [ 'success' => true ] + $row );
 	}
 }
