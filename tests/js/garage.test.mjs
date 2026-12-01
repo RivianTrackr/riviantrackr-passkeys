@@ -297,6 +297,39 @@ test('a stored garage is listed; edit fills the form and saves to the vehicle', 
 	assert.equal(document.querySelectorAll('[data-rtpk-vehicle]')[1].querySelector('.rtpk-account__item-name').textContent, 'Trail');
 });
 
+test('an aftermarket wheel from the list takes a name, shown on the card and kept on edit', async () => {
+	const aftermarket = [...wheels, { id: 12, name: '18" Aftermarket', sizes: ['275/65R18', '285/65R18'], vehicles: ['R1T', 'R1S'], third_party: true }, { id: 13, name: '18" Aftermarket', sizes: ['35x12.50R18'], vehicles: ['R1T'], third_party: true }];
+	const sets = [
+		{ wheel_id: 12, name: '18" Aftermarket', custom_name: 'Method 703', size: '275/65R18', label: 'Winter', third_party: true },
+		{ wheel_id: 12, name: '18" Aftermarket', custom_name: 'Fifteen52', size: '285/65R18', label: '', third_party: true },
+	];
+	const truck = vehicle({ model: 'r1t', model_label: 'R1T', label: '2025 R1T', wheels: sets });
+	const fetch = mockFetch({ 'POST account/garage/vehicles/aaaa1111': { message: 'Vehicle saved.', id: 'aaaa1111', garage: { vehicles: [truck], default_id: 'aaaa1111' } } });
+	const g = globals([truck]);
+	g.rtpkAccount.garage.wheels = aftermarket;
+	const { document } = page(markup(), ['passkeys-account'], { fetch, globals: g });
+
+	assert.deepEqual(Array.from(document.querySelectorAll('.rtpk-garage__chip')).map((c) => c.textContent), ['Winter18" Aftermarket · Method 703 · 275/65R18', '18" Aftermarket · Fifteen52 · 285/65R18']);
+
+	document.querySelector('[data-rtpk-garage-edit]').click();
+	const rows = wheelRows(document);
+	const labels = Array.from(rows[0].querySelectorAll('optgroup')[1].children).map((o) => o.textContent);
+	assert.deepEqual(labels, ['Method 703', '18" Aftermarket · 275/65R18, 285/65R18', '18" Aftermarket · 35x12.50R18'], 'same names show their sizes');
+	const name = (row) => row.querySelector('[data-rtpk-wheel-field="name"]');
+	assert.equal(name(rows[0]).hidden, false, 'an aftermarket wheel asks for a name');
+	assert.equal(name(rows[0]).querySelector('input').value, 'Method 703');
+	assert.equal(name(rows[1]).querySelector('input').value, 'Fifteen52');
+
+	choose(rows[1].querySelector('[data-rtpk-wheel-pick]'), '4');
+	assert.equal(name(rows[1]).hidden, true, 'a factory wheel has its own name');
+	submit(document.querySelector('[data-rtpk-garage-form]'));
+	await flush();
+	assert.deepEqual(fetch.calls[0].body.wheels, [
+		{ wheel_id: 12, size: '275/65R18', name: 'Method 703', label: 'Winter' },
+		{ wheel_id: 4, size: '275/60R20', name: '', label: '' },
+	]);
+});
+
 test('make default and remove go through REST and redraw', async () => {
 	const other = vehicle({ id: 'bbbb2222', nickname: 'Truck', is_default: false });
 	const fetch = mockFetch({
