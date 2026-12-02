@@ -24,11 +24,10 @@ final class AccountPageTest extends TestCase {
 	}
 
 	public function test_default_tabs_depend_on_what_the_tire_guide_offers(): void {
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'reviews', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( true, true ) );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'reviews', 'comments', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( false, true ) );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false, true ), 'checklists once the member started one' );
+		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'reviews', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( true, true ) );
+		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'reviews', 'comments', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
+		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( false, true ) );
+		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
 	}
 
 	public function test_tabs_are_built_from_the_defaults(): void {
@@ -61,7 +60,7 @@ final class AccountPageTest extends TestCase {
 		};
 
 		$tabs = $this->page->tabs( false, false );
-		$this->assertSame( [ 'overview', 'orders', 'profile', 'garage', 'security', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
+		$this->assertSame( [ 'overview', 'orders', 'profile', 'garage', 'checklists', 'security', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
 		$this->assertSame( '', $tabs['orders']['icon'] );
 		$this->assertSame( '<p>orders</p>', call_user_func( $tabs['orders']['render'] ) );
 	}
@@ -130,6 +129,8 @@ final class AccountPageTest extends TestCase {
 		$this->assertStringContainsString( '/delivery-checklist/', $html );
 		$this->assertStringNotContainsString( '<has>', $html );
 
-		$this->assertStringContainsString( 'not started a checklist', $this->page->render_checklists( new WP_User( 8 ), [] ) );
+		$empty = $this->page->render_checklists( new WP_User( 8 ), [] );
+		$this->assertStringContainsString( 'Start the delivery checklist', $empty );
+		$this->assertStringContainsString( 'https://riviantrackr.test/delivery-checklist/', $empty );
 	}
 }
