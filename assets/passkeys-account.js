@@ -24,28 +24,14 @@
 		var msg = root.querySelector('[data-rtpk-msg]');
 		var tabs = toArray(root.querySelectorAll('[data-rtpk-tab]'));
 		var panels = toArray(root.querySelectorAll('[data-rtpk-panel]'));
-		var nav = root.querySelector('[data-rtpk-nav]');
-		var menu = root.querySelector('[data-rtpk-menu]');
+		var strip = root.querySelector('[data-rtpk-strip]');
 
-		/* Phones show one button naming the open section; it opens the list. */
-		function setMenu(open) {
-			if (!menu || !nav) {
+		/* Phones: keep the selected pill in view when the row scrolls sideways. */
+		function revealTab(tab) {
+			if (!strip || strip.scrollWidth <= strip.clientWidth) {
 				return;
 			}
-			nav.classList.toggle('is-open', open);
-			menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-		}
-
-		if (menu) {
-			menu.addEventListener('click', function () {
-				setMenu(!nav.classList.contains('is-open'));
-			});
-			nav.addEventListener('keydown', function (event) {
-				if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-					setMenu(false);
-					menu.focus();
-				}
-			});
+			strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
 		}
 
 		/* ---------------------------------------------------------- tabs */
@@ -66,11 +52,8 @@
 				if (on && focus) {
 					tab.focus({ preventScroll: true });
 				}
-				if (on && menu) {
-					var icon = tab.querySelector('.rtpk-account__tab-icon');
-					var label = tab.querySelector('span:last-child');
-					menu.querySelector('[data-rtpk-menu-icon]').innerHTML = icon ? icon.innerHTML : '';
-					menu.querySelector('[data-rtpk-menu-label]').textContent = label ? label.textContent : id;
+				if (on) {
+					revealTab(tab);
 				}
 			});
 			panels.forEach(function (panel) {
@@ -97,7 +80,6 @@
 					window.location.hash = id;
 				}
 				activate(id, false);
-				setMenu(false);
 			});
 			tab.addEventListener('keydown', function (event) {
 				var next = null;

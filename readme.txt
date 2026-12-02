@@ -64,7 +64,7 @@ Yes. Set the relying party ID to the parent domain and list each subdomain origi
 == Changelog ==
 
 = 1.12.1 =
-* On phones the account sidebar is one button naming the open section; tap it to pick another.
+* On phones the account sidebar is one row of tabs you swipe sideways.
 
 = 1.12.0 =
 * The account page sidebar is grouped: Your Rivian, Tires, On the site and Account. Only the selected tab is gold.
