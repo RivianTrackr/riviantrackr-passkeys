@@ -92,11 +92,16 @@ final class AccountPage {
 	 * IDs of the built-in tabs, in order. Pure.
 	 *
 	 * @param bool $reviews   Whether tire reviews are available (tire guide active with a ratings source).
-	 * @param bool $favorites Whether saved tires are available (the tab keeps the `favorites` id).
+	 * @param bool $favorites  Whether saved tires are available (the tab keeps the `favorites` id).
+	 * @param bool $checklists Whether the member has started a checklist.
 	 * @return string[]
 	 */
-	public static function default_tab_ids( bool $reviews, bool $favorites ): array {
-		$ids = [ 'overview', 'profile', 'garage', 'security' ];
+	public static function default_tab_ids( bool $reviews, bool $favorites, bool $checklists = false ): array {
+		$ids = [ 'overview', 'profile', 'garage' ];
+		if ( $checklists ) {
+			$ids[] = 'checklists';
+		}
+		$ids[] = 'security';
 		if ( $reviews ) {
 			$ids[] = 'reviews';
 		}
@@ -144,35 +149,39 @@ final class AccountPage {
 	 * The tabs to render for a member.
 	 *
 	 * @param bool|null $reviews   Override tire-review detection (tests).
-	 * @param bool|null $favorites Override saved-tire detection (tests).
+	 * @param bool|null $favorites  Override saved-tire detection (tests).
+	 * @param bool|null $checklists Override checklist detection (tests).
 	 * @return array<string,array{id:string,label:string,icon:string,render:callable}>
 	 */
-	public function tabs( ?bool $reviews = null, ?bool $favorites = null ): array {
-		$reviews   = $reviews ?? TireGuide::supports_reviews();
-		$favorites = $favorites ?? TireGuide::supports_favorites();
-		$labels    = [
-			'overview'  => __( 'Overview', 'riviantrackr-passkeys' ),
-			'profile'   => __( 'Profile', 'riviantrackr-passkeys' ),
-			'garage'    => __( 'Garage', 'riviantrackr-passkeys' ),
-			'security'  => __( 'Security', 'riviantrackr-passkeys' ),
-			'reviews'   => __( 'Reviews', 'riviantrackr-passkeys' ),
-			'favorites' => __( 'Saved tires', 'riviantrackr-passkeys' ),
-			'comments'  => __( 'Comments', 'riviantrackr-passkeys' ),
-			'data'      => __( 'Your data', 'riviantrackr-passkeys' ),
+	public function tabs( ?bool $reviews = null, ?bool $favorites = null, ?bool $checklists = null ): array {
+		$reviews    = $reviews ?? TireGuide::supports_reviews();
+		$favorites  = $favorites ?? TireGuide::supports_favorites();
+		$checklists = $checklists ?? ( is_user_logged_in() && [] !== Checklists::stored( get_current_user_id() ) );
+		$labels     = [
+			'overview'   => __( 'Overview', 'riviantrackr-passkeys' ),
+			'profile'    => __( 'Profile', 'riviantrackr-passkeys' ),
+			'garage'     => __( 'Garage', 'riviantrackr-passkeys' ),
+			'checklists' => __( 'Checklists', 'riviantrackr-passkeys' ),
+			'security'   => __( 'Security', 'riviantrackr-passkeys' ),
+			'reviews'    => __( 'Reviews', 'riviantrackr-passkeys' ),
+			'favorites'  => __( 'Saved tires', 'riviantrackr-passkeys' ),
+			'comments'   => __( 'Comments', 'riviantrackr-passkeys' ),
+			'data'       => __( 'Your data', 'riviantrackr-passkeys' ),
 		];
-		$icons     = [
-			'overview'  => 'home',
-			'profile'   => 'user',
-			'garage'    => 'car',
-			'security'  => 'shield',
-			'reviews'   => 'star',
-			'favorites' => 'heart',
-			'comments'  => 'comment',
-			'data'      => 'folder',
+		$icons      = [
+			'overview'   => 'home',
+			'profile'    => 'user',
+			'garage'     => 'car',
+			'checklists' => 'check',
+			'security'   => 'shield',
+			'reviews'    => 'star',
+			'favorites'  => 'heart',
+			'comments'   => 'comment',
+			'data'       => 'folder',
 		];
 
 		$tabs = [];
-		foreach ( self::default_tab_ids( $reviews, $favorites ) as $id ) {
+		foreach ( self::default_tab_ids( $reviews, $favorites, $checklists ) as $id ) {
 			$tabs[] = [
 				'id'     => $id,
 				'label'  => $labels[ $id ],
@@ -1023,6 +1032,94 @@ final class AccountPage {
 		return (string) ob_get_clean();
 	}
 
+	// ---- checklists ------------------------------------------------------
+
+	/**
+	 * Every checklist the member started: how far along it is, a link back
+	 * to it and the issues they flagged, newest first.
+	 *
+	 * @param \WP_User            $user    The member.
+	 * @param array<string,mixed> $context light, account_url, tabs.
+	 */
+	public function render_checklists( \WP_User $user, array $context ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Tab renderer signature.
+		$lists  = Checklists::stored( $user->ID );
+		$format = (string) get_option( 'date_format' );
+
+		ob_start();
+		?>
+		<h3 class="rtpk-account__title"><?php esc_html_e( 'Your checklists', 'riviantrackr-passkeys' ); ?></h3>
+		<p class="rtpk-account__desc"><?php esc_html_e( 'Checklists you started on RivianTrackr. Open one to pick up where you left off.', 'riviantrackr-passkeys' ); ?></p>
+
+		<?php foreach ( $lists as $id => $list ) : ?>
+			<?php
+			$title = '' !== $list['title'] ? $list['title'] : $id;
+			$done  = count( $list['items'] );
+			$total = max( $done, $list['total'] );
+			$pct   = $total > 0 ? (int) round( $done / $total * 100 ) : 0;
+			$url   = '' !== $list['path'] ? home_url( $list['path'] ) : '';
+			?>
+			<div class="rtpk-account__block rtpk-account__card rtpk-account__checklist">
+				<div class="rtpk-account__checklist-head">
+					<h4 class="rtpk-account__subtitle">
+						<?php if ( '' !== $url ) : ?>
+							<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $title ); ?></a>
+						<?php else : ?>
+							<?php echo esc_html( $title ); ?>
+						<?php endif; ?>
+					</h4>
+					<p class="rtpk-account__checklist-count">
+						<?php
+						echo esc_html(
+							$total > 0
+								/* translators: 1: ticked items, 2: all items */
+								? sprintf( __( '%1$d of %2$d checked', 'riviantrackr-passkeys' ), $done, $total )
+								/* translators: %d: ticked items */
+								: sprintf( _n( '%d checked', '%d checked', $done, 'riviantrackr-passkeys' ), $done )
+						);
+						?>
+					</p>
+				</div>
+				<?php if ( $total > 0 ) : ?>
+					<div class="rtpk-account__checklist-track" aria-hidden="true"><span style="width:<?php echo esc_attr( (string) $pct ); ?>%"></span></div>
+				<?php endif; ?>
+				<?php if ( [] !== $list['issues'] ) : ?>
+					<p class="rtpk-account__checklist-label">
+						<?php
+						/* translators: %d: number of flagged issues */
+						echo esc_html( sprintf( _n( '%d issue flagged', '%d issues flagged', count( $list['issues'] ), 'riviantrackr-passkeys' ), count( $list['issues'] ) ) );
+						?>
+					</p>
+					<ul class="rtpk-account__checklist-issues">
+						<?php foreach ( $list['issues'] as $issue ) : ?>
+							<li>
+								<span class="rtpk-account__checklist-issue"><?php echo esc_html( $issue['label'] ); ?></span>
+								<?php if ( '' !== $issue['note'] ) : ?>
+									<span class="rtpk-account__checklist-note"><?php echo nl2br( esc_html( $issue['note'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped first. ?></span>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+				<p class="rtpk-account__item-meta">
+					<?php
+					if ( $list['updated'] > 0 ) {
+						/* translators: %s: date */
+						echo esc_html( sprintf( __( 'Last changed %s', 'riviantrackr-passkeys' ), date_i18n( $format, $list['updated'] ) ) );
+					}
+					?>
+					<?php if ( '' !== $url ) : ?>
+						<a class="rtpk-account__checklist-open" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Open checklist', 'riviantrackr-passkeys' ); ?></a>
+					<?php endif; ?>
+				</p>
+			</div>
+		<?php endforeach; ?>
+		<?php if ( [] === $lists ) : ?>
+			<p class="rtpk-account__empty"><?php esc_html_e( 'You have not started a checklist yet.', 'riviantrackr-passkeys' ); ?></p>
+		<?php endif; ?>
+		<?php
+		return (string) ob_get_clean();
+	}
+
 	// ---- your data -------------------------------------------------------
 
 	/**
@@ -1122,6 +1219,7 @@ final class AccountPage {
 			'logout'  => '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
 			'chevron' => '<path d="m9 6 6 6-6 6"/>',
 			'car'     => '<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M3.5 16.5h17"/><path d="M5 12h14"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>',
+			'check'   => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
 			'tire'    => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>',
 			'dot'     => '<circle cx="12" cy="12" r="3" fill="currentColor"/>',
 		];

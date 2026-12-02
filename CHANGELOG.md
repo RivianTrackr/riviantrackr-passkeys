@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-02
+
+### Added
+- **Flagged issues on checklists.** `POST account/checklists/{list}` also takes `issues` (`{ id, label, note }`, at most 50, label 160 and note 300 characters, plain text), `total`, `title` and `path` (a site path only). `GET` returns them. A list with nothing ticked or flagged is still dropped. `Checklists::clean_issues()`, `clean_path()`, `clean_row()`; `save()` now takes the row as an array. Older rows read back with empty issues.
+- **Checklists tab on the account page.** Shown once a member has started a checklist, after Garage: each checklist with its progress bar, flagged issues and notes, last change date and a link back to the page, newest first. `AccountPage::render_checklists()`, `default_tab_ids()` takes a third `$checklists` flag.
+- Personal-data exports list flagged issues and use the checklist's title.
+
 ## [1.10.1] - 2026-12-01
 
 ### Fixed
