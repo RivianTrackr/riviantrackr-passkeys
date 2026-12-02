@@ -65,7 +65,7 @@ key once, then sign in with a single tap. Passwords keep working alongside.
 | `[riviantrackr_login theme="dark" redirect=""]` | Full sign-in form for your own login page: passkey button, username/password, "Lost your password?", "Create an account", failure and logout messages. See [Custom login pages](#custom-login-pages). |
 | `[riviantrackr_password_reset theme="dark"]` | Password reset in the same card: "Reset your password" (username or email, sends the standard WordPress reset email) and, from the emailed link, "Choose a new password". Plain forms, no JavaScript. See [Custom login pages](#custom-login-pages). |
 | `[riviantrackr_passkey_setup theme="dark"]` | The one-tap "Set up a passkey" screen in the same card: pitch, create button, done panel, skip link. Invitation links and new signups land here once signed in; signed-out visitors get a Sign in button that brings them back. See [Custom login pages](#custom-login-pages). |
-| `[riviantrackr_account theme="dark"]` | Tabbed member account page: Overview, Profile (photo, names, email, bio), Garage, Security, Reviews and Saved tires (tire guide), Comments, Your data. Dark by default, `theme="light"` available. Signed-out visitors get a sign-in link (and "Create a free account" when a join page is set). See [Member account page](#member-account-page). |
+| `[riviantrackr_account theme="dark"]` | Tabbed member account page with a grouped sidebar: Overview; Your Rivian (Garage, Checklists); Tires (Reviews and Saved tires, from the tire guide); On the site (Comments); Account (Profile, Security, Your data). Dark by default, `theme="light"` available. Signed-out visitors get a sign-in link (and "Create a free account" when a join page is set). See [Member account page](#member-account-page). |
 | `[riviantrackr_garage_cta theme="dark"]` | Asks visitors to save their Rivian: signed out, "Save your Rivian" with **Create a free account** (join page) and **Sign in**; signed in with an empty garage, "Add your Rivian" linking to the Garage tab; nothing once the garage has a vehicle. See [My Garage](#my-garage). |
 | `[riviantrackr_signup theme="dark" redirect=""]` | Verify-first signup form (email + optional name). Dark by default, `theme="light"` available. Requires **Allow signups** under Settings → Passkeys. Signed-in visitors see a "Continue" note instead. |
 
@@ -225,6 +225,7 @@ add_filter( 'riviantrackr_passkeys_account_tabs', function ( array $tabs, ?WP_Us
 		'id'     => 'orders',                 // slug; duplicates are dropped
 		'label'  => __( 'Orders', 'my-plugin' ),
 		'icon'   => '<svg …></svg>',          // optional inline SVG, 20×20
+		'group'  => 'account',                // optional: rivian, tires, site or account
 		'render' => function ( WP_User $user, array $context ): string {
 			// $context: light (bool), account_url, tabs (ids in order). Return escaped HTML.
 			return '<h3 class="rtpk-account__title">Orders</h3>…';
@@ -235,8 +236,10 @@ add_filter( 'riviantrackr_passkeys_account_tabs', function ( array $tabs, ?WP_Us
 ```
 
 Entries without an id, label or callable `render` are ignored. The default tab ids are
-`overview`, `profile`, `garage`, `security`, `reviews`, `favorites` (saved tires; the last two only with the tire guide),
-`comments` and `data`; remove or reorder them freely.
+`overview`, `garage`, `checklists`, `reviews`, `favorites` (saved tires; these two only with the tire guide),
+`comments`, `profile`, `security` and `data`; remove or reorder them freely. The sidebar shows them in
+groups: Overview alone, then Your Rivian (`rivian`), Tires (`tires`), On the site (`site`) and Account
+(`account`). A tab without a `group` uses its id's default group, or else the group of the tab before it.
 
 ## My Garage
 

@@ -24,10 +24,37 @@ final class AccountPageTest extends TestCase {
 	}
 
 	public function test_default_tabs_depend_on_what_the_tire_guide_offers(): void {
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'reviews', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( true, true ) );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'reviews', 'comments', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( false, true ) );
-		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'favorites', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( true, true ) );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'favorites', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( false, true ) );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
+	}
+
+	public function test_tabs_fall_into_sidebar_groups(): void {
+		$render = static fn(): string => '';
+		$tabs   = AccountPage::normalize_tabs(
+			[
+				[ 'id' => 'overview', 'label' => 'Overview', 'render' => $render ],
+				[ 'id' => 'garage', 'label' => 'Garage', 'render' => $render ],
+				[ 'id' => 'reviews', 'label' => 'Reviews', 'render' => $render ],
+				[ 'id' => 'favorites', 'label' => 'Saved tires', 'render' => $render ],
+				[ 'id' => 'wheels', 'label' => 'Wheels', 'render' => $render ],
+				[ 'id' => 'comments', 'label' => 'Comments', 'render' => $render ],
+				[ 'id' => 'profile', 'label' => 'Profile', 'render' => $render ],
+				[ 'id' => 'orders', 'label' => 'Orders', 'group' => 'rivian', 'render' => $render ],
+				[ 'id' => 'newsletter', 'label' => 'Newsletter', 'render' => $render ],
+				[ 'id' => 'data', 'label' => 'Your data', 'render' => $render ],
+			]
+		);
+		$groups = AccountPage::group_tabs( $tabs );
+
+		$this->assertSame( [ '', 'rivian', 'tires', 'site', 'account' ], array_column( $groups, 'id' ) );
+		$this->assertSame( '', $groups[0]['label'], 'Overview sits alone, unlabelled' );
+		$this->assertSame( 'Tires', $groups[2]['label'] );
+		$this->assertSame( [ 'garage', 'orders' ], array_keys( $groups[1]['tabs'] ), 'an explicit group wins' );
+		$this->assertSame( [ 'reviews', 'favorites', 'wheels' ], array_keys( $groups[2]['tabs'] ), 'an unknown tab joins the group before it' );
+		$this->assertSame( [ 'comments', 'newsletter' ], array_keys( $groups[3]['tabs'] ), 'the newsletter plugin tab is on the site' );
+		$this->assertSame( [ 'profile', 'data' ], array_keys( $groups[4]['tabs'] ) );
 	}
 
 	public function test_tabs_are_built_from_the_defaults(): void {
@@ -60,7 +87,7 @@ final class AccountPageTest extends TestCase {
 		};
 
 		$tabs = $this->page->tabs( false, false );
-		$this->assertSame( [ 'overview', 'orders', 'profile', 'garage', 'checklists', 'security', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
+		$this->assertSame( [ 'overview', 'orders', 'garage', 'checklists', 'profile', 'security', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
 		$this->assertSame( '', $tabs['orders']['icon'] );
 		$this->assertSame( '<p>orders</p>', call_user_func( $tabs['orders']['render'] ) );
 	}
