@@ -148,9 +148,9 @@ final class AccountPage {
 	 * @return array<string,array{id:string,label:string,icon:string,render:callable}>
 	 */
 	public function tabs( ?bool $reviews = null, ?bool $favorites = null ): array {
-		$reviews    = $reviews ?? TireGuide::supports_reviews();
-		$favorites  = $favorites ?? TireGuide::supports_favorites();
-		$labels     = [
+		$reviews   = $reviews ?? TireGuide::supports_reviews();
+		$favorites = $favorites ?? TireGuide::supports_favorites();
+		$labels    = [
 			'overview'   => __( 'Overview', 'riviantrackr-passkeys' ),
 			'profile'    => __( 'Profile', 'riviantrackr-passkeys' ),
 			'garage'     => __( 'Garage', 'riviantrackr-passkeys' ),
@@ -161,7 +161,7 @@ final class AccountPage {
 			'comments'   => __( 'Comments', 'riviantrackr-passkeys' ),
 			'data'       => __( 'Your data', 'riviantrackr-passkeys' ),
 		];
-		$icons      = [
+		$icons     = [
 			'overview'   => 'home',
 			'profile'    => 'user',
 			'garage'     => 'car',
