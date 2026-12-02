@@ -24,6 +24,15 @@
 		var msg = root.querySelector('[data-rtpk-msg]');
 		var tabs = toArray(root.querySelectorAll('[data-rtpk-tab]'));
 		var panels = toArray(root.querySelectorAll('[data-rtpk-panel]'));
+		var strip = root.querySelector('[data-rtpk-strip]');
+
+		/* Phones: keep the selected pill in view when the row scrolls sideways. */
+		function revealTab(tab) {
+			if (!strip || strip.scrollWidth <= strip.clientWidth) {
+				return;
+			}
+			strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+		}
 
 		/* ---------------------------------------------------------- tabs */
 
@@ -42,6 +51,9 @@
 				tab.setAttribute('tabindex', on ? '0' : '-1');
 				if (on && focus) {
 					tab.focus({ preventScroll: true });
+				}
+				if (on) {
+					revealTab(tab);
 				}
 			});
 			panels.forEach(function (panel) {
