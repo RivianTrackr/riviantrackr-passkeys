@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.11.1 =
+* The Checklists tab on the account page is always there. With nothing saved yet it links to the delivery checklist.
 
 = 1.11.0 =
 * Checklists save flagged issues with the member's notes, and a Checklists tab on the account page shows each checklist the member started, how far along it is and what they flagged.

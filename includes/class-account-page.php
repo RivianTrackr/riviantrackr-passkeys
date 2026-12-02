@@ -92,16 +92,11 @@ final class AccountPage {
 	 * IDs of the built-in tabs, in order. Pure.
 	 *
 	 * @param bool $reviews   Whether tire reviews are available (tire guide active with a ratings source).
-	 * @param bool $favorites  Whether saved tires are available (the tab keeps the `favorites` id).
-	 * @param bool $checklists Whether the member has started a checklist.
+	 * @param bool $favorites Whether saved tires are available (the tab keeps the `favorites` id).
 	 * @return string[]
 	 */
-	public static function default_tab_ids( bool $reviews, bool $favorites, bool $checklists = false ): array {
-		$ids = [ 'overview', 'profile', 'garage' ];
-		if ( $checklists ) {
-			$ids[] = 'checklists';
-		}
-		$ids[] = 'security';
+	public static function default_tab_ids( bool $reviews, bool $favorites ): array {
+		$ids = [ 'overview', 'profile', 'garage', 'checklists', 'security' ];
 		if ( $reviews ) {
 			$ids[] = 'reviews';
 		}
@@ -149,15 +144,13 @@ final class AccountPage {
 	 * The tabs to render for a member.
 	 *
 	 * @param bool|null $reviews   Override tire-review detection (tests).
-	 * @param bool|null $favorites  Override saved-tire detection (tests).
-	 * @param bool|null $checklists Override checklist detection (tests).
+	 * @param bool|null $favorites Override saved-tire detection (tests).
 	 * @return array<string,array{id:string,label:string,icon:string,render:callable}>
 	 */
-	public function tabs( ?bool $reviews = null, ?bool $favorites = null, ?bool $checklists = null ): array {
-		$reviews    = $reviews ?? TireGuide::supports_reviews();
-		$favorites  = $favorites ?? TireGuide::supports_favorites();
-		$checklists = $checklists ?? ( is_user_logged_in() && [] !== Checklists::stored( get_current_user_id() ) );
-		$labels     = [
+	public function tabs( ?bool $reviews = null, ?bool $favorites = null ): array {
+		$reviews   = $reviews ?? TireGuide::supports_reviews();
+		$favorites = $favorites ?? TireGuide::supports_favorites();
+		$labels    = [
 			'overview'   => __( 'Overview', 'riviantrackr-passkeys' ),
 			'profile'    => __( 'Profile', 'riviantrackr-passkeys' ),
 			'garage'     => __( 'Garage', 'riviantrackr-passkeys' ),
@@ -168,7 +161,7 @@ final class AccountPage {
 			'comments'   => __( 'Comments', 'riviantrackr-passkeys' ),
 			'data'       => __( 'Your data', 'riviantrackr-passkeys' ),
 		];
-		$icons      = [
+		$icons     = [
 			'overview'   => 'home',
 			'profile'    => 'user',
 			'garage'     => 'car',
@@ -181,7 +174,7 @@ final class AccountPage {
 		];
 
 		$tabs = [];
-		foreach ( self::default_tab_ids( $reviews, $favorites, $checklists ) as $id ) {
+		foreach ( self::default_tab_ids( $reviews, $favorites ) as $id ) {
 			$tabs[] = [
 				'id'     => $id,
 				'label'  => $labels[ $id ],
@@ -1114,7 +1107,21 @@ final class AccountPage {
 			</div>
 		<?php endforeach; ?>
 		<?php if ( [] === $lists ) : ?>
-			<p class="rtpk-account__empty"><?php esc_html_e( 'You have not started a checklist yet.', 'riviantrackr-passkeys' ); ?></p>
+			<?php
+			/**
+			 * Where the empty Checklists tab sends members to start one.
+			 *
+			 * @param string $url Default: the site's /delivery-checklist/ page.
+			 */
+			$start = (string) apply_filters( 'riviantrackr_passkeys_checklist_start_url', home_url( '/delivery-checklist/' ) );
+			?>
+			<div class="rtpk-account__block rtpk-account__card rtpk-account__checklist">
+				<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Taking delivery soon?', 'riviantrackr-passkeys' ); ?></h4>
+				<p class="rtpk-account__desc"><?php esc_html_e( 'The delivery checklist covers what to check before you sign, from paperwork and paint to your digital key. Tick items or flag a problem and it saves here.', 'riviantrackr-passkeys' ); ?></p>
+				<?php if ( '' !== $start ) : ?>
+					<a class="rtpk-btn rtpk-btn--primary" href="<?php echo esc_url( $start ); ?>"><?php esc_html_e( 'Start the delivery checklist', 'riviantrackr-passkeys' ); ?></a>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 		<?php
 		return (string) ob_get_clean();
