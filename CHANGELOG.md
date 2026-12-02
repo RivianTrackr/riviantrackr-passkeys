@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-02
+
+### Changed
+- **Phones get one row of pills instead of the full list.** Under 600px the sidebar is a single row of pill tabs that scrolls sideways, in the same group order, with a thin divider between groups (the group labels are hidden). The selected pill is scrolled into view, so a link like `#newsletter` shows where you are. Replaces the two-per-row grid from 1.12.0, which still put ten buttons above the content. Desktop and tablet are unchanged.
+
 ## [1.12.0] - 2026-12-02
 
 ### Changed

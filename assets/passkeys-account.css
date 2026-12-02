@@ -182,6 +182,7 @@ color: var(--rtpk-accent-text);
 	line-height: 1.3;
 }
 
+.rtpk-account__groups,
 .rtpk-account__group-tabs {
 	display: flex;
 	flex-direction: column;
@@ -875,34 +876,66 @@ white-space: nowrap;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	/* One row of pills that scrolls sideways, a thin divider between groups. */
 	.rtpk-account__tabs {
-		padding: 12px 12px 14px;
+		padding: 10px 0;
 		border-right: 0;
 		border-bottom: 1px solid var(--rtpk-border);
 	}
 
-	.rtpk-account__group {
-		padding: 12px 2px 6px;
+	.rtpk-account__groups {
+		position: relative;
+		flex-direction: row;
+		gap: 6px;
+		padding: 0 12px;
+		overflow-x: auto;
+		scroll-padding-inline: 12px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
 	}
 
-	/* Pairs side by side to keep the list short above the content. */
+	.rtpk-account__groups::-webkit-scrollbar {
+		display: none;
+	}
+
+	.rtpk-account__group {
+		display: none;
+	}
+
 	.rtpk-account__group-tabs {
+		flex: none;
+		flex-direction: row;
 		gap: 6px;
 	}
 
-	.rtpk-account__group-tabs.is-multi {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	.rtpk-account__group-tabs:not(:first-of-type)::before {
+		content: "";
+		flex: none;
+		width: 1px;
+		margin: 8px 0;
+		background: var(--rtpk-border);
 	}
 
 	.rtpk-account .rtpk-account__tab {
+		flex: none;
+		gap: 6px;
+		min-height: 40px;
+		padding: 0 14px;
 		border-color: var(--rtpk-border);
+		border-radius: 20px;
 		background: var(--rtpk-bg);
+		white-space: nowrap;
 	}
 
 	.rtpk-account .rtpk-account__tab.is-active {
 		border-color: color-mix(in srgb, var(--rtpk-accent) 35%, transparent);
 		background: color-mix(in srgb, var(--rtpk-accent) 12%, var(--rtpk-bg-deep));
+	}
+
+	.rtpk-account__tab-icon,
+	.rtpk-account__tab-icon svg {
+		width: 16px;
+		height: 16px;
 	}
 
 	.rtpk-account__panels {

@@ -410,6 +410,8 @@ final class AccountPage {
 
 			<div class="rtpk-account__layout">
 				<nav class="rtpk-account__tabs" aria-label="<?php esc_attr_e( 'Account sections', 'riviantrackr-passkeys' ); ?>">
+					<?php // Phones: the groups become one row of pills that scrolls sideways. ?>
+					<div class="rtpk-account__groups" data-rtpk-strip>
 					<?php foreach ( self::group_tabs( $tabs ) as $group ) : ?>
 						<?php $group_id = 'rtpk-group-' . ( '' !== $group['id'] ? $group['id'] : 'main' ); ?>
 						<?php if ( '' !== $group['label'] ) : ?>
@@ -425,6 +427,7 @@ final class AccountPage {
 						<?php endforeach; ?>
 						</div>
 					<?php endforeach; ?>
+					</div>
 				</nav>
 
 				<div class="rtpk-account__panels">
