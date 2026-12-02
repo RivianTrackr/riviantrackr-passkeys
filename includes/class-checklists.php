@@ -8,27 +8,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Checklists a member ticks on the site (the delivery-day checklist first),
- * kept on their account so the ticks follow them between devices.
+ * Checklists a member ticks on the site (delivery day, first week),
+ * kept on their account so ticks and flagged issues follow them between
+ * devices and show on the account page's Checklists tab.
  *
  * The checklist pages themselves are plain HTML that every visitor gets,
- * saving ticks in the browser. For members, `window.riviantrackrChecklists`
+ * saving in the browser. For members, `window.riviantrackrChecklists`
  * (printed in the head, members only, since members are not served from page
  * caches) gives those pages the REST endpoint and nonce:
  *
- *   GET  account/checklists/{list}  → { items: [ids], updated }
- *   POST account/checklists/{list}  { items: [ids] } replaces the ticked items
+ *   GET  account/checklists/{list}  → { items, issues, total, title, path, updated }
+ *   POST account/checklists/{list}  { items, issues?, total?, title?, path? } replaces the list
  *
- * Stored in one user meta entry: list id → { items, updated }. A list with
- * nothing ticked is dropped. List and item ids are short slugs.
+ * `items` are ticked item ids; `issues` are flagged items as
+ * { id, label, note }. `title`, `path` and `total` describe the page so the
+ * account tab can name it, link to it and show progress. Stored in one user
+ * meta entry, list id → row. A list with nothing ticked or flagged is
+ * dropped. List and item ids are short slugs.
  */
 final class Checklists {
 
-	public const META      = 'riviantrackr_passkeys_checklists';
-	public const SCRIPT    = 'riviantrackr-checklists';
-	public const MAX_LISTS = 10;
-	public const MAX_ITEMS = 200;
-	public const ID_REGEX  = '[a-z0-9][a-z0-9_-]{0,39}';
+	public const META       = 'riviantrackr_passkeys_checklists';
+	public const SCRIPT     = 'riviantrackr-checklists';
+	public const MAX_LISTS  = 10;
+	public const MAX_ITEMS  = 200;
+	public const MAX_ISSUES = 50;
+	public const LABEL_MAX  = 160;
+	public const NOTE_MAX   = 300;
+	public const TITLE_MAX  = 80;
+	public const ID_REGEX   = '[a-z0-9][a-z0-9_-]{0,39}';
 
 	public function register_hooks(): void {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_bootstrap' ], 1 );
@@ -62,56 +70,111 @@ final class Checklists {
 	}
 
 	/**
-	 * Every list the member has, cleaned.
+	 * Flagged items: unique valid ids with the item's text as the label and
+	 * the member's note, both plain text and cut to length. An issue without
+	 * a label is dropped. At most MAX_ISSUES.
 	 *
-	 * @return array<string,array{items:string[],updated:int}>
+	 * @param mixed $issues Raw input.
+	 * @return array<int,array{id:string,label:string,note:string}>
 	 */
-	public static function stored( int $user_id ): array {
-		$raw = get_user_meta( $user_id, self::META, true );
-		$out = [];
-		foreach ( is_array( $raw ) ? $raw : [] as $list => $row ) {
-			if ( ! is_string( $list ) || ! self::valid_id( $list ) || ! is_array( $row ) ) {
+	public static function clean_issues( $issues ): array {
+		$out  = [];
+		$seen = [];
+		foreach ( is_array( $issues ) ? $issues : [] as $issue ) {
+			if ( ! is_array( $issue ) ) {
 				continue;
 			}
-			$items = self::clean_items( $row['items'] ?? [] );
-			if ( [] !== $items ) {
-				$out[ $list ] = [
-					'items'   => $items,
-					'updated' => (int) ( $row['updated'] ?? 0 ),
-				];
+			$id    = is_string( $issue['id'] ?? null ) ? $issue['id'] : '';
+			$label = self::cut( sanitize_text_field( (string) ( is_scalar( $issue['label'] ?? null ) ? $issue['label'] : '' ) ), self::LABEL_MAX );
+			if ( ! self::valid_id( $id ) || isset( $seen[ $id ] ) || '' === $label ) {
+				continue;
+			}
+			$note        = is_scalar( $issue['note'] ?? null ) ? (string) $issue['note'] : '';
+			$seen[ $id ] = true;
+			$out[]       = [
+				'id'    => $id,
+				'label' => $label,
+				'note'  => self::cut( self::plain( $note ), self::NOTE_MAX ),
+			];
+			if ( count( $out ) >= self::MAX_ISSUES ) {
+				break;
 			}
 		}
 		return $out;
 	}
 
 	/**
-	 * @return array{items:string[],updated:int}
+	 * A site path like `/delivery-checklist/`, or '' for anything else
+	 * (full URLs, query strings, `//host`). Pure.
+	 *
+	 * @param mixed $path Raw input.
 	 */
-	public static function get( int $user_id, string $list_id ): array {
-		return self::stored( $user_id )[ $list_id ] ?? [
-			'items'   => [],
-			'updated' => 0,
-		];
+	public static function clean_path( $path ): string {
+		$path = is_string( $path ) ? $path : '';
+		return 1 === preg_match( '#^/(?!/)[A-Za-z0-9/_-]{0,120}$#', $path ) ? $path : '';
 	}
 
 	/**
-	 * Replace a list's ticked items. An empty list is removed. When a new
-	 * list would go past MAX_LISTS, the least recently updated one goes.
+	 * One stored row, cleaned, or null when nothing is ticked or flagged.
 	 *
-	 * @param int      $user_id The member.
-	 * @param string   $list_id A valid list id.
-	 * @param string[] $items   Ticked item ids.
-	 * @param int|null $now     Timestamp, for tests.
-	 * @return array{items:string[],updated:int}
+	 * @param mixed $row Raw row.
+	 * @return array{items:string[],issues:array<int,array{id:string,label:string,note:string}>,total:int,title:string,path:string,updated:int}|null
 	 */
-	public static function save( int $user_id, string $list_id, array $items, ?int $now = null ): array {
-		$lists = self::stored( $user_id );
-		$row   = [
-			'items'   => self::clean_items( $items ),
-			'updated' => $now ?? time(),
+	public static function clean_row( $row ): ?array {
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+		$out = [
+			'items'   => self::clean_items( $row['items'] ?? [] ),
+			'issues'  => self::clean_issues( $row['issues'] ?? [] ),
+			'total'   => max( 0, min( self::MAX_ITEMS, (int) ( $row['total'] ?? 0 ) ) ),
+			'title'   => self::cut( sanitize_text_field( (string) ( is_scalar( $row['title'] ?? null ) ? $row['title'] : '' ) ), self::TITLE_MAX ),
+			'path'    => self::clean_path( $row['path'] ?? '' ),
+			'updated' => (int) ( $row['updated'] ?? 0 ),
 		];
+		return ( [] === $out['items'] && [] === $out['issues'] ) ? null : $out;
+	}
 
-		if ( [] === $row['items'] ) {
+	/**
+	 * Every list the member has, cleaned, most recently updated first.
+	 *
+	 * @return array<string,array{items:string[],issues:array<int,array{id:string,label:string,note:string}>,total:int,title:string,path:string,updated:int}>
+	 */
+	public static function stored( int $user_id ): array {
+		$raw = get_user_meta( $user_id, self::META, true );
+		$out = [];
+		foreach ( is_array( $raw ) ? $raw : [] as $list => $row ) {
+			$row = is_string( $list ) && self::valid_id( $list ) ? self::clean_row( $row ) : null;
+			if ( null !== $row ) {
+				$out[ $list ] = $row;
+			}
+		}
+		uasort( $out, static fn( array $a, array $b ): int => $b['updated'] <=> $a['updated'] );
+		return $out;
+	}
+
+	/**
+	 * @return array{items:string[],issues:array<int,array{id:string,label:string,note:string}>,total:int,title:string,path:string,updated:int}
+	 */
+	public static function get( int $user_id, string $list_id ): array {
+		return self::stored( $user_id )[ $list_id ] ?? self::empty_row();
+	}
+
+	/**
+	 * Replace a list. A list with nothing ticked or flagged is removed. When
+	 * a new list would go past MAX_LISTS, the least recently updated one goes.
+	 *
+	 * @param int                 $user_id The member.
+	 * @param string              $list_id A valid list id.
+	 * @param array<string,mixed> $input   items, issues, total, title, path.
+	 * @param int|null            $now     Timestamp, for tests.
+	 * @return array{items:string[],issues:array<int,array{id:string,label:string,note:string}>,total:int,title:string,path:string,updated:int}
+	 */
+	public static function save( int $user_id, string $list_id, array $input, ?int $now = null ): array {
+		$lists = self::stored( $user_id );
+		$row   = self::clean_row( [ 'updated' => $now ?? time() ] + $input );
+
+		if ( null === $row ) {
 			unset( $lists[ $list_id ] );
 		} else {
 			$lists[ $list_id ] = $row;
@@ -131,7 +194,35 @@ final class Checklists {
 		} else {
 			update_user_meta( $user_id, self::META, $lists );
 		}
-		return $row;
+		return $row ?? self::empty_row();
+	}
+
+	/**
+	 * @return array{items:string[],issues:array<int,array{id:string,label:string,note:string}>,total:int,title:string,path:string,updated:int}
+	 */
+	private static function empty_row(): array {
+		return [
+			'items'   => [],
+			'issues'  => [],
+			'total'   => 0,
+			'title'   => '',
+			'path'    => '',
+			'updated' => 0,
+		];
+	}
+
+	/**
+	 * Plain text with line breaks kept, no tags, trimmed. Pure.
+	 */
+	private static function plain( string $text ): string {
+		$text = wp_strip_all_tags( str_replace( "\r", '', $text ) );
+		$text = (string) preg_replace( "/[^\S\n]+/u", ' ', $text );
+		return trim( (string) preg_replace( "/\n{3,}/", "\n\n", $text ) );
+	}
+
+	private static function cut( string $text, int $max ): string {
+		$text = trim( $text );
+		return mb_strlen( $text ) > $max ? rtrim( mb_substr( $text, 0, $max ) ) : $text;
 	}
 
 	/**
@@ -196,11 +287,21 @@ final class Checklists {
 					'data'        => [
 						[
 							'name'  => __( 'Checklist', 'riviantrackr-passkeys' ),
-							'value' => $list,
+							'value' => '' !== $row['title'] ? $row['title'] : $list,
 						],
 						[
 							'name'  => __( 'Ticked items', 'riviantrackr-passkeys' ),
 							'value' => implode( ', ', $row['items'] ),
+						],
+						[
+							'name'  => __( 'Flagged issues', 'riviantrackr-passkeys' ),
+							'value' => implode(
+								'; ',
+								array_map(
+									static fn( array $issue ): string => '' !== $issue['note'] ? $issue['label'] . ': ' . $issue['note'] : $issue['label'],
+									$row['issues']
+								)
+							),
 						],
 					],
 				];

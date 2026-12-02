@@ -958,6 +958,104 @@ white-space: nowrap;
 }
 
 /* "Your data": the delete card gets a warning tint */
+/* Checklists tab */
+.rtpk-account__checklist-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.rtpk-account__checklist-head .rtpk-account__subtitle {
+	margin: 0;
+}
+
+.rtpk-account__checklist-head .rtpk-account__subtitle a {
+	color: var(--rtpk-heading);
+	text-decoration: none;
+}
+
+.rtpk-account__checklist-head .rtpk-account__subtitle a:hover {
+	color: var(--rtpk-accent-text-hover);
+}
+
+.rtpk-account__checklist-count {
+	flex-shrink: 0;
+	margin: 0;
+	font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	color: var(--rtpk-text-muted);
+}
+
+.rtpk-account__checklist-track {
+	height: 6px;
+	margin: 12px 0 4px;
+	border-radius: 9999px;
+	background: color-mix(in srgb, var(--rtpk-text) 12%, transparent);
+	overflow: hidden;
+}
+
+.rtpk-account__checklist-track span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--rtpk-accent);
+}
+
+.rtpk-account__checklist-label {
+	margin: 16px 0 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--rtpk-error);
+}
+
+.rtpk-account__checklist-issues {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rtpk-account__checklist-issues li {
+	padding: 8px 0;
+	border-top: 1px solid var(--rtpk-border);
+}
+
+.rtpk-account__checklist-issue {
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--rtpk-text);
+}
+
+.rtpk-account__checklist-note {
+	display: block;
+	margin-top: 2px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--rtpk-text-secondary);
+}
+
+.rtpk-account__checklist .rtpk-account__item-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.rtpk-account__checklist-open {
+	font-weight: 600;
+	color: var(--rtpk-accent-text);
+	text-decoration: none;
+}
+
+.rtpk-account__checklist-open:hover {
+	color: var(--rtpk-accent-text-hover);
+}
+
 .rtpk-account__card--danger {
 	border-color: color-mix(in srgb, var(--rtpk-error) 35%, var(--rtpk-border));
 }

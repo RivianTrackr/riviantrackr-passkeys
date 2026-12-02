@@ -27,8 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   POST   account/garage/vehicles/{id} edit a vehicle (same fields)
  *   DELETE account/garage/vehicles/{id} remove a vehicle
  *   POST   account/garage/default       make a vehicle the default (id)
- *   GET    account/checklists/{list}    ticked items of a checklist
- *   POST   account/checklists/{list}    replace them (items: string[])
+ *   GET    account/checklists/{list}    a checklist's ticked items and flagged issues
+ *   POST   account/checklists/{list}    replace it (items, issues, total, title, path)
  */
 final class AccountRest {
 
@@ -221,11 +221,18 @@ final class AccountRest {
 					'callback'            => [ $this, 'save_checklist' ],
 					'permission_callback' => $auth,
 					'args'                => [
-						'items' => [
+						'items'  => [
 							'type'     => 'array',
 							'required' => true,
 							'items'    => [ 'type' => 'string' ],
 						],
+						'issues' => [
+							'type'  => 'array',
+							'items' => [ 'type' => 'object' ],
+						],
+						'total'  => [ 'type' => 'integer' ],
+						'title'  => [ 'type' => 'string' ],
+						'path'   => [ 'type' => 'string' ],
 					],
 				],
 			]
@@ -724,9 +731,9 @@ final class AccountRest {
 	}
 
 	/**
-	 * POST account/checklists/{list}: replace the ticked items.
+	 * POST account/checklists/{list}: replace the ticked items and issues.
 	 *
-	 * @param \WP_REST_Request $request list, items.
+	 * @param \WP_REST_Request $request list, items, issues, total, title, path.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function save_checklist( \WP_REST_Request $request ) {
@@ -734,7 +741,17 @@ final class AccountRest {
 		if ( $this->limiter->is_limited( 'account-checklist', (string) $user_id, 120 ) ) {
 			return new \WP_Error( 'rtpk_rate_limited', __( 'Too many changes. Please wait a minute and try again.', 'riviantrackr-passkeys' ), [ 'status' => 429 ] );
 		}
-		$row = Checklists::save( $user_id, (string) $request->get_param( 'list' ), Checklists::clean_items( $request->get_param( 'items' ) ) );
+		$row = Checklists::save(
+			$user_id,
+			(string) $request->get_param( 'list' ),
+			[
+				'items'  => $request->get_param( 'items' ),
+				'issues' => $request->get_param( 'issues' ),
+				'total'  => $request->get_param( 'total' ),
+				'title'  => $request->get_param( 'title' ),
+				'path'   => $request->get_param( 'path' ),
+			]
+		);
 		return rest_ensure_response( [ 'success' => true ] + $row );
 	}
 }
