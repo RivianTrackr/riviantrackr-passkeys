@@ -409,16 +409,9 @@ final class AccountPage {
 			</header>
 
 			<div class="rtpk-account__layout">
-				<nav class="rtpk-account__tabs" aria-label="<?php esc_attr_e( 'Account sections', 'riviantrackr-passkeys' ); ?>" data-rtpk-nav>
-					<?php // Phones: one button naming the open section; it shows the grouped list. ?>
-					<?php if ( isset( $tabs[ $first ] ) ) : ?>
-					<button type="button" class="rtpk-account__menu" data-rtpk-menu aria-expanded="false" aria-controls="rtpk-account-groups">
-						<span class="rtpk-account__tab-icon" aria-hidden="true" data-rtpk-menu-icon><?php echo '' !== $tabs[ $first ]['icon'] ? $tabs[ $first ]['icon'] : self::icon( 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline SVG supplied by the tab definition. ?></span>
-						<span class="rtpk-account__menu-label" data-rtpk-menu-label><?php echo esc_html( $tabs[ $first ]['label'] ); ?></span>
-						<span class="rtpk-account__menu-chevron" aria-hidden="true"><?php echo self::icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></span>
-					</button>
-					<?php endif; ?>
-					<div class="rtpk-account__groups" id="rtpk-account-groups">
+				<nav class="rtpk-account__tabs" aria-label="<?php esc_attr_e( 'Account sections', 'riviantrackr-passkeys' ); ?>">
+					<?php // Phones: the groups become one row of pills that scrolls sideways. ?>
+					<div class="rtpk-account__groups" data-rtpk-strip>
 					<?php foreach ( self::group_tabs( $tabs ) as $group ) : ?>
 						<?php $group_id = 'rtpk-group-' . ( '' !== $group['id'] ? $group['id'] : 'main' ); ?>
 						<?php if ( '' !== $group['label'] ) : ?>

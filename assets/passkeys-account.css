@@ -189,11 +189,6 @@ color: var(--rtpk-accent-text);
 	gap: 2px;
 }
 
-/* Phone-only section button (see the 600px query). */
-.rtpk-account__menu {
-	display: none;
-}
-
 /* `.rtpk-account` in front so the page's own link colour (gold) only
    reaches the selected tab. */
 .rtpk-account .rtpk-account__tab {
@@ -881,71 +876,66 @@ white-space: nowrap;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	/* One row of pills that scrolls sideways, a thin divider between groups. */
 	.rtpk-account__tabs {
-		padding: 12px 12px 14px;
+		padding: 10px 0;
 		border-right: 0;
 		border-bottom: 1px solid var(--rtpk-border);
 	}
 
-	/* One button names the open section; the grouped list opens under it. */
-	.rtpk-account__menu {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		width: 100%;
-		min-height: 48px;
-		margin: 0;
-		padding: 10px 14px;
-		border: 1px solid var(--rtpk-border);
-		border-radius: var(--rtpk-radius);
-		background: var(--rtpk-bg);
-		color: var(--rtpk-heading);
-		font: 600 15px/1.2 var(--rtpk-font);
-		text-align: left;
-		cursor: pointer;
-		transition: border-color 0.15s ease;
-	}
-
-	.rtpk-account__menu:hover {
-		border-color: var(--rtpk-border-hover);
-	}
-
-	.rtpk-account__menu:focus-visible {
-		outline: 2px solid var(--rtpk-accent);
-		outline-offset: 2px;
-	}
-
-	.rtpk-account__menu-label {
-		flex: 1;
-	}
-
-	.rtpk-account__menu-chevron {
-		display: inline-flex;
-		color: var(--rtpk-text-muted);
-		transform: rotate(90deg);
-		transition: transform 0.25s ease;
-	}
-
-	.rtpk-account__menu-chevron svg {
-		width: 18px;
-		height: 18px;
-	}
-
-	.rtpk-account__tabs.is-open .rtpk-account__menu-chevron {
-		transform: rotate(-90deg);
-	}
-
 	.rtpk-account__groups {
-		display: none;
-		padding-top: 4px;
+		position: relative;
+		flex-direction: row;
+		gap: 6px;
+		padding: 0 12px;
+		overflow-x: auto;
+		scroll-padding-inline: 12px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
 	}
 
-	.rtpk-account__tabs.is-open .rtpk-account__groups {
-		display: flex;
+	.rtpk-account__groups::-webkit-scrollbar {
+		display: none;
 	}
 
 	.rtpk-account__group {
-		padding: 12px 12px 4px;
+		display: none;
+	}
+
+	.rtpk-account__group-tabs {
+		flex: none;
+		flex-direction: row;
+		gap: 6px;
+	}
+
+	.rtpk-account__group-tabs:not(:first-of-type)::before {
+		content: "";
+		flex: none;
+		width: 1px;
+		margin: 8px 0;
+		background: var(--rtpk-border);
+	}
+
+	.rtpk-account .rtpk-account__tab {
+		flex: none;
+		gap: 6px;
+		min-height: 40px;
+		padding: 0 14px;
+		border-color: var(--rtpk-border);
+		border-radius: 20px;
+		background: var(--rtpk-bg);
+		white-space: nowrap;
+	}
+
+	.rtpk-account .rtpk-account__tab.is-active {
+		border-color: color-mix(in srgb, var(--rtpk-accent) 35%, transparent);
+		background: color-mix(in srgb, var(--rtpk-accent) 12%, var(--rtpk-bg-deep));
+	}
+
+	.rtpk-account__tab-icon,
+	.rtpk-account__tab-icon svg {
+		width: 16px;
+		height: 16px;
 	}
 
 	.rtpk-account__panels {
