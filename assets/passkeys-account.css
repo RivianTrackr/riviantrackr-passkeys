@@ -182,10 +182,16 @@ color: var(--rtpk-accent-text);
 	line-height: 1.3;
 }
 
+.rtpk-account__groups,
 .rtpk-account__group-tabs {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+}
+
+/* Phone-only section button (see the 600px query). */
+.rtpk-account__menu {
+	display: none;
 }
 
 /* `.rtpk-account` in front so the page's own link colour (gold) only
@@ -881,28 +887,65 @@ white-space: nowrap;
 		border-bottom: 1px solid var(--rtpk-border);
 	}
 
-	.rtpk-account__group {
-		padding: 12px 2px 6px;
-	}
-
-	/* Pairs side by side to keep the list short above the content. */
-	.rtpk-account__group-tabs {
-		gap: 6px;
-	}
-
-	.rtpk-account__group-tabs.is-multi {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.rtpk-account .rtpk-account__tab {
-		border-color: var(--rtpk-border);
+	/* One button names the open section; the grouped list opens under it. */
+	.rtpk-account__menu {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 48px;
+		margin: 0;
+		padding: 10px 14px;
+		border: 1px solid var(--rtpk-border);
+		border-radius: var(--rtpk-radius);
 		background: var(--rtpk-bg);
+		color: var(--rtpk-heading);
+		font: 600 15px/1.2 var(--rtpk-font);
+		text-align: left;
+		cursor: pointer;
+		transition: border-color 0.15s ease;
 	}
 
-	.rtpk-account .rtpk-account__tab.is-active {
-		border-color: color-mix(in srgb, var(--rtpk-accent) 35%, transparent);
-		background: color-mix(in srgb, var(--rtpk-accent) 12%, var(--rtpk-bg-deep));
+	.rtpk-account__menu:hover {
+		border-color: var(--rtpk-border-hover);
+	}
+
+	.rtpk-account__menu:focus-visible {
+		outline: 2px solid var(--rtpk-accent);
+		outline-offset: 2px;
+	}
+
+	.rtpk-account__menu-label {
+		flex: 1;
+	}
+
+	.rtpk-account__menu-chevron {
+		display: inline-flex;
+		color: var(--rtpk-text-muted);
+		transform: rotate(90deg);
+		transition: transform 0.25s ease;
+	}
+
+	.rtpk-account__menu-chevron svg {
+		width: 18px;
+		height: 18px;
+	}
+
+	.rtpk-account__tabs.is-open .rtpk-account__menu-chevron {
+		transform: rotate(-90deg);
+	}
+
+	.rtpk-account__groups {
+		display: none;
+		padding-top: 4px;
+	}
+
+	.rtpk-account__tabs.is-open .rtpk-account__groups {
+		display: flex;
+	}
+
+	.rtpk-account__group {
+		padding: 12px 12px 4px;
 	}
 
 	.rtpk-account__panels {
