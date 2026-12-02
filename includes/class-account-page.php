@@ -96,16 +96,86 @@ final class AccountPage {
 	 * @return string[]
 	 */
 	public static function default_tab_ids( bool $reviews, bool $favorites ): array {
-		$ids = [ 'overview', 'profile', 'garage', 'checklists', 'security' ];
+		$ids = [ 'overview', 'garage', 'checklists' ];
 		if ( $reviews ) {
 			$ids[] = 'reviews';
 		}
 		if ( $favorites ) {
 			$ids[] = 'favorites';
 		}
-		$ids[] = 'comments';
-		$ids[] = 'data';
-		return $ids;
+		return array_merge( $ids, [ 'comments', 'profile', 'security', 'data' ] );
+	}
+
+	/**
+	 * Sidebar groups in display order: key => label. The first group has
+	 * no label and holds Overview. Pure apart from translation.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function group_labels(): array {
+		return [
+			''        => '',
+			'rivian'  => __( 'Your Rivian', 'riviantrackr-passkeys' ),
+			'tires'   => __( 'Tires', 'riviantrackr-passkeys' ),
+			'site'    => __( 'On the site', 'riviantrackr-passkeys' ),
+			'account' => __( 'Account', 'riviantrackr-passkeys' ),
+		];
+	}
+
+	/**
+	 * The group each known tab id sits in, including the Newsletter tab
+	 * the newsletter plugin adds.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function default_groups(): array {
+		return [
+			'overview'   => '',
+			'garage'     => 'rivian',
+			'checklists' => 'rivian',
+			'reviews'    => 'tires',
+			'favorites'  => 'tires',
+			'comments'   => 'site',
+			'newsletter' => 'site',
+			'profile'    => 'account',
+			'security'   => 'account',
+			'data'       => 'account',
+		];
+	}
+
+	/**
+	 * Split normalized tabs into labelled sidebar groups, in group order.
+	 * A tab's own `group` wins, then the known id, then the group of the
+	 * tab before it (so a filter that slots a tab in next to another
+	 * keeps it there). Tab order inside a group is kept. Pure.
+	 *
+	 * @param array<string,array<string,mixed>> $tabs Output of normalize_tabs().
+	 * @return array<int,array{id:string,label:string,tabs:array<string,array<string,mixed>>}>
+	 */
+	public static function group_tabs( array $tabs ): array {
+		$labels  = self::group_labels();
+		$known   = self::default_groups();
+		$buckets = array_fill_keys( array_keys( $labels ), [] );
+		$prev    = '';
+		foreach ( $tabs as $id => $tab ) {
+			$group = (string) ( $tab['group'] ?? '' );
+			if ( '' === $group || ! isset( $labels[ $group ] ) ) {
+				$group = $known[ $id ] ?? $prev;
+			}
+			$buckets[ $group ][ $id ] = $tab;
+			$prev                     = $group;
+		}
+		$out = [];
+		foreach ( $buckets as $group => $members ) {
+			if ( $members ) {
+				$out[] = [
+					'id'    => (string) $group,
+					'label' => $labels[ $group ],
+					'tabs'  => $members,
+				];
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -114,7 +184,7 @@ final class AccountPage {
 	 * de-duplicated (first wins) and icons default to a dot. Pure.
 	 *
 	 * @param mixed $tabs Filter output.
-	 * @return array<string,array{id:string,label:string,icon:string,render:callable}>
+	 * @return array<string,array{id:string,label:string,icon:string,group:string,render:callable}>
 	 */
 	public static function normalize_tabs( $tabs ): array {
 		$out = [];
@@ -134,6 +204,7 @@ final class AccountPage {
 				'id'     => $id,
 				'label'  => $label,
 				'icon'   => (string) ( $tab['icon'] ?? '' ),
+				'group'  => sanitize_key( (string) ( $tab['group'] ?? '' ) ),
 				'render' => $tab['render'],
 			];
 		}
@@ -145,7 +216,7 @@ final class AccountPage {
 	 *
 	 * @param bool|null $reviews   Override tire-review detection (tests).
 	 * @param bool|null $favorites Override saved-tire detection (tests).
-	 * @return array<string,array{id:string,label:string,icon:string,render:callable}>
+	 * @return array<string,array{id:string,label:string,icon:string,group:string,render:callable}>
 	 */
 	public function tabs( ?bool $reviews = null, ?bool $favorites = null ): array {
 		$reviews   = $reviews ?? TireGuide::supports_reviews();
@@ -187,7 +258,8 @@ final class AccountPage {
 		 * Filter the account page tabs.
 		 *
 		 * Each tab is an array with `id` (slug), `label`, optional `icon`
-		 * (inline SVG markup) and `render`, a callable receiving the
+		 * (inline SVG markup), optional `group` (rivian, tires, site or
+		 * account; see group_tabs()) and `render`, a callable receiving the
 		 * WP_User and a context array (`light`, `account_url`, `tabs`)
 		 * and returning escaped HTML.
 		 *
@@ -196,7 +268,12 @@ final class AccountPage {
 		 */
 		$tabs = apply_filters( 'riviantrackr_passkeys_account_tabs', $tabs, is_user_logged_in() ? wp_get_current_user() : null );
 
-		return self::normalize_tabs( $tabs );
+		// Display order follows the sidebar groups.
+		$ordered = [];
+		foreach ( self::group_tabs( self::normalize_tabs( $tabs ) ) as $group ) {
+			$ordered += $group['tabs'];
+		}
+		return $ordered;
 	}
 
 	// ---- shortcode -------------------------------------------------------
@@ -332,13 +409,21 @@ final class AccountPage {
 			</header>
 
 			<div class="rtpk-account__layout">
-				<nav class="rtpk-account__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Account sections', 'riviantrackr-passkeys' ); ?>">
-					<?php foreach ( $tabs as $tab ) : ?>
-						<?php $active = $tab['id'] === $first; ?>
-						<a class="rtpk-account__tab<?php echo $active ? ' is-active' : ''; ?>" role="tab" id="rtpk-tab-<?php echo esc_attr( $tab['id'] ); ?>" href="#<?php echo esc_attr( $tab['id'] ); ?>" data-rtpk-tab="<?php echo esc_attr( $tab['id'] ); ?>" aria-controls="rtpk-panel-<?php echo esc_attr( $tab['id'] ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>">
-							<span class="rtpk-account__tab-icon" aria-hidden="true"><?php echo '' !== $tab['icon'] ? $tab['icon'] : self::icon( 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline SVG supplied by the tab definition. ?></span>
-							<span><?php echo esc_html( $tab['label'] ); ?></span>
-						</a>
+				<nav class="rtpk-account__tabs" aria-label="<?php esc_attr_e( 'Account sections', 'riviantrackr-passkeys' ); ?>">
+					<?php foreach ( self::group_tabs( $tabs ) as $group ) : ?>
+						<?php $group_id = 'rtpk-group-' . ( '' !== $group['id'] ? $group['id'] : 'main' ); ?>
+						<?php if ( '' !== $group['label'] ) : ?>
+							<p class="rtpk-account__group" id="<?php echo esc_attr( $group_id ); ?>"><?php echo esc_html( $group['label'] ); ?></p>
+						<?php endif; ?>
+						<div class="rtpk-account__group-tabs<?php echo count( $group['tabs'] ) > 1 ? ' is-multi' : ''; ?>" role="tablist" <?php echo '' !== $group['label'] ? 'aria-labelledby="' . esc_attr( $group_id ) . '"' : 'aria-label="' . esc_attr__( 'Overview', 'riviantrackr-passkeys' ) . '"'; ?>>
+						<?php foreach ( $group['tabs'] as $tab ) : ?>
+							<?php $active = $tab['id'] === $first; ?>
+							<a class="rtpk-account__tab<?php echo $active ? ' is-active' : ''; ?>" role="tab" id="rtpk-tab-<?php echo esc_attr( $tab['id'] ); ?>" href="#<?php echo esc_attr( $tab['id'] ); ?>" data-rtpk-tab="<?php echo esc_attr( $tab['id'] ); ?>" aria-controls="rtpk-panel-<?php echo esc_attr( $tab['id'] ); ?>" aria-selected="<?php echo $active ? 'true' : 'false'; ?>" tabindex="<?php echo $active ? '0' : '-1'; ?>">
+								<span class="rtpk-account__tab-icon" aria-hidden="true"><?php echo '' !== $tab['icon'] ? $tab['icon'] : self::icon( 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline SVG supplied by the tab definition. ?></span>
+								<span><?php echo esc_html( $tab['label'] ); ?></span>
+							</a>
+						<?php endforeach; ?>
+						</div>
 					<?php endforeach; ?>
 				</nav>
 

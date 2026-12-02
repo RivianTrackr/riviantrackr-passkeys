@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-02
+
+### Changed
+- **The account sidebar is grouped.** Overview sits on its own, then small sentence-case labels split the rest: Your Rivian (Garage, Checklists), Tires (Reviews, Saved tires), On the site (Comments, Newsletter) and Account (Profile, Security, Your data). Under 600px each group's tabs sit two to a row, so the list above the content is about half as tall. Tab ids and `#hash` links are unchanged. `AccountPage::group_labels()`, `default_groups()`, `group_tabs()`; `default_tab_ids()` follows the new order. Each group is its own `role="tablist"` labelled by its heading.
+- Tabs from the `riviantrackr_passkeys_account_tabs` filter can set `group` (`rivian`, `tires`, `site` or `account`). Without one, a known id (like the newsletter plugin's `newsletter`) uses its default group and any other tab joins the group of the tab before it.
+
+### Fixed
+- **Only the selected sidebar tab is gold.** The page's own link colour outranked the tab colour, so every tab showed in gold.
+
 ## [1.11.1] - 2026-12-02
 
 ### Changed
