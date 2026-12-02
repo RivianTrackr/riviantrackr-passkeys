@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-02
+
+### Changed
+- **The Checklists tab always shows**, after Garage. With no checklist saved yet it shows a "Taking delivery soon?" card with a **Start the delivery checklist** button. The link is `home_url( '/delivery-checklist/' )`, filterable with `riviantrackr_passkeys_checklist_start_url` (return '' to hide the button). `AccountPage::default_tab_ids()` and `tabs()` drop the `$checklists` flag added in 1.11.0.
+
 ## [1.11.0] - 2026-12-02
 
 ### Added
