@@ -283,6 +283,12 @@ function esc_html__( $text, $domain = null ) {
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
+function esc_html_e( $text, $domain = null ) {
+	echo esc_html( $text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+function date_i18n( $format, $timestamp = false ) {
+	return gmdate( (string) $format, (int) $timestamp );
+}
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }

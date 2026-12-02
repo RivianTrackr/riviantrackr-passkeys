@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.10.1
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.11.0 =
+* Checklists save flagged issues with the member's notes, and a Checklists tab on the account page shows each checklist the member started, how far along it is and what they flagged.
 
 = 1.10.1 =
 * Aftermarket wheel sets in the garage take a name of their own, shown on the garage card, so two sets on the same aftermarket wheel read differently. Wheels that share a name in the wheel list, like the two 18" Aftermarket wheels, show their sizes.

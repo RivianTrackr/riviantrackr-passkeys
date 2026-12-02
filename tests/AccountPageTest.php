@@ -28,6 +28,7 @@ final class AccountPageTest extends TestCase {
 		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'reviews', 'comments', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
 		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'favorites', 'comments', 'data' ], AccountPage::default_tab_ids( false, true ) );
 		$this->assertSame( [ 'overview', 'profile', 'garage', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
+		$this->assertSame( [ 'overview', 'profile', 'garage', 'checklists', 'security', 'comments', 'data' ], AccountPage::default_tab_ids( false, false, true ), 'checklists once the member started one' );
 	}
 
 	public function test_tabs_are_built_from_the_defaults(): void {
@@ -105,5 +106,30 @@ final class AccountPageTest extends TestCase {
 		$this->assertSame( 3, substr_count( $stars, 'is-full' ) );
 		$this->assertSame( 1, substr_count( $stars, 'is-half' ) );
 		$this->assertSame( 1, substr_count( $stars, 'is-empty' ) );
+	}
+
+	public function test_checklists_tab_shows_progress_issues_and_link(): void {
+		\RivianTrackr\Passkeys\Checklists::save(
+			7,
+			'delivery',
+			[
+				'items'  => [ 'vin', 'paint' ],
+				'issues' => [ [ 'id' => 'glass', 'label' => 'Windshield <has> no chips', 'note' => 'Small chip, passenger side' ] ],
+				'total'  => 39,
+				'title'  => 'Rivian delivery checklist',
+				'path'   => '/delivery-checklist/',
+			],
+			1000
+		);
+		$html = $this->page->render_checklists( new WP_User( 7 ), [] );
+		$this->assertStringContainsString( 'Rivian delivery checklist', $html );
+		$this->assertStringContainsString( '2 of 39 checked', $html );
+		$this->assertStringContainsString( 'width:5%', $html );
+		$this->assertStringContainsString( '1 issue flagged', $html );
+		$this->assertStringContainsString( 'Small chip, passenger side', $html );
+		$this->assertStringContainsString( '/delivery-checklist/', $html );
+		$this->assertStringNotContainsString( '<has>', $html );
+
+		$this->assertStringContainsString( 'not started a checklist', $this->page->render_checklists( new WP_User( 8 ), [] ) );
 	}
 }
