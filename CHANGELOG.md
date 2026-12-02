@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-02
+
+### Changed
+- **Phones get a section button instead of the full list.** Under 600px the sidebar is one button naming the open section (its icon, label and a chevron). Tapping it opens the grouped list under it; picking a section, or Escape, closes it. Replaces the two-per-row grid from 1.12.0, which still put ten buttons above the content. Desktop and tablet are unchanged.
+
 ## [1.12.0] - 2026-12-02
 
 ### Changed
