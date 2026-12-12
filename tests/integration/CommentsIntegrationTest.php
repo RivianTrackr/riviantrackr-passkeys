@@ -37,6 +37,8 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 	}
 
 	public function test_the_plugin_template_replaces_the_theme_one(): void {
+		$this->go_to( get_permalink( $this->post ) );
+		$GLOBALS['post'] = get_post( $this->post );
 		$this->assertSame( RTPK_DIR . 'templates/comments.php', apply_filters( 'comments_template', '/theme/comments.php' ) );
 	}
 
@@ -107,7 +109,7 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'Good point', $mail->body );
 		$this->assertStringContainsString( 'Stop these emails', $mail->body );
 		$this->assertStringContainsString( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $mail->header );
-		$this->assertStringContainsString( 'action=rtpk-comment-unsub', $mail->header );
+		$this->assertStringContainsString( 'action=rtpk-comment-unsub', (string) preg_replace( '/\r?\n[ \t]+/', '', $mail->header ), 'header lines may be folded' );
 	}
 
 	public function test_no_email_without_the_box_ticked(): void {

@@ -40,7 +40,7 @@ final class Comments {
 	/** User meta: '0' when the member hid their owner tag. */
 	public const BADGE_META = 'riviantrackr_passkeys_comment_badge';
 
-	/** wp-login.php action that stops reply emails. */
+	/** The wp-login.php action that stops reply emails. */
 	public const UNSUB_ACTION = 'rtpk-comment-unsub';
 
 	/** @var array<int,array{badge:string,photo:string}> */
@@ -97,15 +97,28 @@ final class Comments {
 		$css = 'assets/passkeys-comment-list' . RTPK_ASSET_SUFFIX . '.css';
 		$js  = 'assets/passkeys-comment-list' . RTPK_ASSET_SUFFIX . '.js';
 		wp_enqueue_style( self::STYLE, RTPK_URL . $css, [], Helpers::asset_version( $css ) );
-		wp_enqueue_script( self::SCRIPT, RTPK_URL . $js, [], Helpers::asset_version( $js ), [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		wp_enqueue_script(
+			self::SCRIPT,
+			RTPK_URL . $js,
+			[],
+			Helpers::asset_version( $js ),
+			[
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			]
+		);
 		wp_localize_script(
 			self::SCRIPT,
 			'rtpkComments',
 			[
-				'step'     => CommentThreads::THREADS_STEP,
-				/* translators: %d: number of comment threads not shown yet */
-				'threads'  => [ __( '%d thread', 'riviantrackr-passkeys' ), __( '%d threads', 'riviantrackr-passkeys' ) ],
-				'fewer'    => __( 'Show fewer replies', 'riviantrackr-passkeys' ),
+				'step'    => CommentThreads::THREADS_STEP,
+				'threads' => [
+					/* translators: %d: number of comment threads not shown yet (one) */
+					__( '%d thread', 'riviantrackr-passkeys' ),
+					/* translators: %d: number of comment threads not shown yet (several) */
+					__( '%d threads', 'riviantrackr-passkeys' ),
+				],
+				'fewer'   => __( 'Show fewer replies', 'riviantrackr-passkeys' ),
 			]
 		);
 		if ( comments_open( $post ) && get_option( 'thread_comments' ) ) {
@@ -224,7 +237,11 @@ final class Comments {
 		$name    = (string) get_comment_author( $c );
 		$time    = (int) strtotime( $c->comment_date_gmt . ' UTC' );
 		$author  = $uid > 0 && (int) $post->post_author === $uid;
-		$member  = $uid > 0 ? ( $this->members[ $uid ] ?? [ 'badge' => '', 'photo' => '' ] ) : [ 'badge' => '', 'photo' => '' ];
+		$none    = [
+			'badge' => '',
+			'photo' => '',
+		];
+		$member  = $uid > 0 ? ( $this->members[ $uid ] ?? $none ) : $none;
 		$pending = '0' === (string) $c->comment_approved;
 
 		$classes = 'rtpk-c' . ( $is_reply ? ' rtpk-c--reply' : '' ) . ( $folded ? ' is-folded' : '' ) . ( $pending ? ' is-pending' : '' );
@@ -295,8 +312,9 @@ final class Comments {
 		cache_users( $ids );
 		$models = Vehicles::models();
 		foreach ( $ids as $uid ) {
+			$hidden                = '0' === (string) get_user_meta( $uid, self::BADGE_META, true );
 			$this->members[ $uid ] = [
-				'badge' => CommentThreads::owner_badge( Garage::stored( $uid ), $models, '0' === (string) get_user_meta( $uid, self::BADGE_META, true ) ),
+				'badge' => CommentThreads::owner_badge( Garage::stored( $uid ), $models, $hidden ),
 				'photo' => Avatars::url( $uid ),
 			];
 		}
@@ -481,8 +499,8 @@ final class Comments {
 	 *
 	 * @return array{subject:string,html:string,text:string,unsubscribe:string}
 	 */
-	public function reply_email( \WP_Comment $reply, \WP_Comment $parent, \WP_Post $post ): array {
-		$unsubscribe = self::unsubscribe_url( (int) $parent->comment_ID, (string) $parent->comment_author_email );
+	public function reply_email( \WP_Comment $reply, \WP_Comment $answered, \WP_Post $post ): array {
+		$unsubscribe = self::unsubscribe_url( (int) $answered->comment_ID, (string) $answered->comment_author_email );
 		$rendered    = $this->invites->render_branded(
 			[
 				/* translators: %s: name of the person who replied */
@@ -490,7 +508,7 @@ final class Comments {
 				'body'        => sprintf(
 					/* translators: 1: commenter's name, 2: replier's name, 3: post title, 4: the reply */
 					__( "Hi %1\$s,\n\n%2\$s replied to your comment on “%3\$s”:\n\n%4\$s", 'riviantrackr-passkeys' ),
-					(string) $parent->comment_author,
+					(string) $answered->comment_author,
 					(string) $reply->comment_author,
 					wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
 					CommentThreads::excerpt( (string) $reply->comment_content )
@@ -523,7 +541,7 @@ final class Comments {
 	}
 
 	/**
-	 * wp-login.php?action=rtpk-comment-unsub. A GET shows a button (mail
+	 * Handle wp-login.php?action=rtpk-comment-unsub. A GET shows a button (mail
 	 * scanners open links); a POST, from that button or the mail app's
 	 * one-click unsubscribe, stops reply emails for every comment with that
 	 * address.

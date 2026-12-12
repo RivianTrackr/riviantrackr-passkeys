@@ -124,7 +124,7 @@ final class CommentThreads {
 		} catch ( \Exception $e ) {
 			$tz = new \DateTimeZone( 'UTC' );
 		}
-		$date = ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( $tz );
+		$date      = ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( $tz );
 		$this_year = ( new \DateTimeImmutable( '@' . $now ) )->setTimezone( $tz )->format( 'Y' );
 		return $date->format( 'Y' ) === $this_year ? $date->format( 'M j' ) : $date->format( 'M j, Y' );
 	}
@@ -178,7 +178,8 @@ final class CommentThreads {
 	 * word near $max characters. Pure.
 	 */
 	public static function excerpt( string $text, int $max = 400 ): string {
-		$text = trim( (string) preg_replace( '/[ \t]+/', ' ', (string) preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', html_entity_decode( strip_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) ) );
+		$text = strip_tags( $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Pure helper; comment text has no script or style blocks.
+		$text = trim( (string) preg_replace( '/[ \t]+/', ' ', (string) preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) ) );
 		if ( mb_strlen( $text ) <= $max ) {
 			return $text;
 		}
