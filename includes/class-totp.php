@@ -128,7 +128,7 @@ final class Totp {
 	}
 
 	/**
-	 * otpauth:// link an authenticator app reads from the QR code.
+	 * The otpauth:// link an authenticator app reads from the QR code.
 	 *
 	 * @param string $secret  Raw secret bytes.
 	 * @param string $account Shown under the issuer in the app (the member's email).
@@ -158,12 +158,14 @@ final class Totp {
 	public static function new_backup_codes( int $count = self::BACKUP_COUNT ): array {
 		$codes = [];
 		$max   = strlen( self::BACKUP_CHARS ) - 1;
-		while ( count( $codes ) < $count ) {
+		$made  = 0;
+		while ( $made < $count ) {
 			$code = '';
 			for ( $i = 0; $i < 8; $i++ ) {
 				$code .= self::BACKUP_CHARS[ random_int( 0, $max ) ];
 			}
 			$codes[ $code ] = substr( $code, 0, 4 ) . '-' . substr( $code, 4 );
+			$made           = count( $codes );
 		}
 		return array_values( $codes );
 	}
