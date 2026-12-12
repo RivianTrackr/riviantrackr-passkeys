@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-12
+
+### Fixed
+- **Invitation links skipped two-step verification.** With magic sign-in on, an unexpired invitation link signed a member in from the email alone, even after they had turned on two-step verification. For those members the link now goes to the sign-in page instead (password, then code), and passkey setup follows as before. `TwoStepIntegrationTest` covers it.
+
 ## [1.13.0] - 2026-12-12
 
 ### Added
