@@ -51,6 +51,13 @@ final class SetupPage {
 			if ( '' !== $token && $uid > 0 ) {
 				$user = $this->invites->magic_link_enabled() ? $this->invites->validate_token( $uid, $token ) : null;
 
+				// A link from an email is one factor: members with two-step
+				// verification sign in with their password and code instead.
+				if ( $user instanceof \WP_User && TwoStep::is_enabled( $user->ID ) ) {
+					wp_safe_redirect( wp_login_url( $this->invites->setup_url( $continue_to ) ) );
+					exit;
+				}
+
 				if ( $user instanceof \WP_User ) {
 					$this->invites->consume_token( $user->ID );
 					wp_set_current_user( $user->ID );

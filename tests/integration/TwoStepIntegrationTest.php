@@ -137,6 +137,33 @@ final class TwoStepIntegrationTest extends IntegrationTestCase {
 		$this->assertSame( 0, get_current_user_id() );
 	}
 
+	public function test_an_invite_link_does_not_sign_in_a_member_with_two_step(): void {
+		$this->turn_on();
+		$invites = $this->plugin_property( 'invites' );
+		$token   = $invites->create_token( get_userdata( $this->member ) );
+		$logins  = did_action( 'wp_login' );
+
+		$_GET = [
+			'uid'         => (string) $this->member,
+			'rtpk_invite' => $token,
+		];
+		$location = $this->expect_redirect(
+			function (): void {
+				$this->plugin_property( 'setup_page' )->handle();
+			}
+		);
+
+		$this->assertStringStartsWith( wp_login_url(), $location );
+		$this->assertSame( 0, get_current_user_id() );
+		$this->assertSame( $logins, did_action( 'wp_login' ) );
+	}
+
+	/** @return mixed */
+	private function plugin_property( string $name ) {
+		$prop = new ReflectionProperty( $this->plugin(), $name );
+		return $prop->getValue( $this->plugin() );
+	}
+
 	private function plugin_two_step(): TwoStep {
 		$prop = new ReflectionProperty( $this->plugin(), 'two_step' );
 		return $prop->getValue( $this->plugin() );
