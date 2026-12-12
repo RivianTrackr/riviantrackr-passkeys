@@ -294,16 +294,16 @@ final class AccountPage {
 				'rtpk-account',
 				'rtpkAccount',
 				[
-					'restUrl' => esc_url_raw( rest_url( RTPK_REST_NAMESPACE ) ),
-					'nonce'   => wp_create_nonce( 'wp_rest' ),
-					'light'   => $light,
-					'avatar'  => [
+					'restUrl'  => esc_url_raw( rest_url( RTPK_REST_NAMESPACE ) ),
+					'nonce'    => wp_create_nonce( 'wp_rest' ),
+					'light'    => $light,
+					'avatar'   => [
 						'maxBytes' => Avatars::max_bytes(),
 						'types'    => array_keys( Avatars::TYPES ),
 					],
-					'garage'  => $this->garage_config(),
+					'garage'   => $this->garage_config(),
 					'qrScript' => RTPK_URL . 'assets/passkeys-qr.min.js?ver=' . rawurlencode( Helpers::asset_version( 'assets/passkeys-qr.min.js' ) ),
-					'i18n'    => [
+					'i18n'     => [
 						'saving'               => __( 'Saving…', 'riviantrackr-passkeys' ),
 						'working'              => __( 'Working…', 'riviantrackr-passkeys' ),
 						'genericError'         => __( 'Something went wrong. Please try again.', 'riviantrackr-passkeys' ),
@@ -917,7 +917,7 @@ final class AccountPage {
 			</p>
 		</div>
 
-		<?php echo $this->render_two_step( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render_two_step(). ?>
+			<?php echo $this->render_two_step( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render_two_step(). ?>
 		<?php endif; ?>
 
 		<div class="rtpk-account__block rtpk-account__card rtpk-account__card--row">

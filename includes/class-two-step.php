@@ -59,6 +59,9 @@ final class TwoStep {
 
 	// ---- storage ---------------------------------------------------------
 
+	/**
+	 * Whether the member has two-step verification on.
+	 */
 	public static function is_enabled( int $user_id ): bool {
 		$data = get_user_meta( $user_id, self::META, true );
 		return is_array( $data ) && ! empty( $data['secret'] );
@@ -253,7 +256,7 @@ final class TwoStep {
 	}
 
 	/**
-	 * authenticate, priority 100: after the password checked out.
+	 * Runs on authenticate at priority 100, after the password checked out.
 	 *
 	 * @param \WP_User|\WP_Error|null $user     Result so far.
 	 * @param string                  $username Submitted username.
@@ -275,7 +278,7 @@ final class TwoStep {
 			return $user;
 		}
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- wp-login.php's own form; the password was just checked.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended -- wp-login.php's own form; the password was just checked.
 		$redirect = isset( $_REQUEST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_REQUEST['redirect_to'] ) ), '' ) : '';
 		$token    = bin2hex( random_bytes( 32 ) );
 		set_transient(
@@ -296,7 +299,7 @@ final class TwoStep {
 	}
 
 	/**
-	 * login_form_rtpk-two-step: check the code and start the session.
+	 * Runs on login_form_rtpk-two-step: check the code and start the session.
 	 */
 	public function handle_code(): void {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
@@ -306,7 +309,7 @@ final class TwoStep {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The single-use token stands in for a nonce: it is only known to the browser that passed the password check.
-		$token = isset( $_POST['rtpk_token'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) wp_unslash( $_POST['rtpk_token'] ) ) : '';
+		$token = isset( $_POST['rtpk_token'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( (string) $_POST['rtpk_token'] ) ) ) : '';
 		$code  = isset( $_POST['rtpk_code'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['rtpk_code'] ) ) : '';
 		// phpcs:enable
 
@@ -417,6 +420,9 @@ final class TwoStep {
 
 	// ---- account page REST -----------------------------------------------
 
+	/**
+	 * Register the account page's two-step routes.
+	 */
 	public function register_routes(): void {
 		$ns   = RTPK_REST_NAMESPACE;
 		$auth = static function () {
@@ -611,7 +617,7 @@ final class TwoStep {
 	}
 
 	/**
-	 * edit_user_profile_update: core has already checked the form's nonce.
+	 * Runs on edit_user_profile_update; core has already checked the form's nonce.
 	 *
 	 * @param int $user_id The profile being saved.
 	 */
