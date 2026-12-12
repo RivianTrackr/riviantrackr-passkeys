@@ -1,8 +1,8 @@
 // Minifies assets/*.js and assets/*.css into *.min.* siblings.
 import { build } from 'esbuild';
 
-const js = ['passkeys-core', 'passkeys-login', 'passkeys-manage', 'passkeys-invites', 'passkeys-signup', 'passkeys-account'];
-const css = ['passkeys-login', 'passkeys-manage', 'passkeys-admin', 'passkeys-setup', 'passkeys-signup', 'passkeys-login-page', 'passkeys-reset-page', 'passkeys-setup-page', 'passkeys-wp-login', 'passkeys-account', 'passkeys-garage', 'passkeys-comments'];
+const js = ['passkeys-core', 'passkeys-login', 'passkeys-manage', 'passkeys-invites', 'passkeys-signup', 'passkeys-account', 'passkeys-comment-list'];
+const css = ['passkeys-login', 'passkeys-manage', 'passkeys-admin', 'passkeys-setup', 'passkeys-signup', 'passkeys-login-page', 'passkeys-reset-page', 'passkeys-setup-page', 'passkeys-wp-login', 'passkeys-account', 'passkeys-garage', 'passkeys-comments', 'passkeys-comment-list'];
 
 await Promise.all([
 	// The QR code drawer bundles its library, so it is built on its own and

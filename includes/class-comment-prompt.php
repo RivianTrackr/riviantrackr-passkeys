@@ -25,7 +25,7 @@ final class CommentPrompt {
 	) {}
 
 	public function register_hooks(): void {
-		if ( ! $this->settings->prompts_commenters() ) {
+		if ( ! $this->settings->prompts_commenters() || $this->settings->uses_comment_layout() ) {
 			return;
 		}
 		add_action( 'wp_enqueue_scripts', [ $this, 'maybe_enqueue' ] );

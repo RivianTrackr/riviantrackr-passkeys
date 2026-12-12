@@ -314,6 +314,17 @@ final class Admin {
 						</div>
 						<div class="rtpk-field-row rtpk-field-row--toggle">
 							<div>
+								<span class="rtpk-field-label"><?php esc_html_e( 'Use the plugin’s comment layout', 'riviantrackr-passkeys' ); ?></span>
+								<p class="rtpk-field-description"><?php esc_html_e( 'Replaces the theme’s comment section: the form first, threads with the latest activity first (five, then Show more comments), two replies per thread before Show more replies, initials or the member’s photo instead of Gravatar, an Author tag on your comments, an owner tag from the member’s garage, and an “Email me when someone replies” box. Signed-out visitors get a one-line Sign in link instead of the card above.', 'riviantrackr-passkeys' ); ?></p>
+							</div>
+							<label class="rtpk-toggle">
+								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[comment_layout]" value="1" <?php checked( ! empty( $o['comment_layout'] ) ); ?>>
+								<span class="rtpk-toggle__track"><span class="rtpk-toggle__thumb"></span></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Use the plugin’s comment layout', 'riviantrackr-passkeys' ); ?></span>
+							</label>
+						</div>
+						<div class="rtpk-field-row rtpk-field-row--toggle">
+							<div>
 								<span class="rtpk-field-label"><?php esc_html_e( 'Let members delete their own account', 'riviantrackr-passkeys' ); ?></span>
 								<p class="rtpk-field-description"><?php esc_html_e( 'The account page’s “Your data” tab removes the account immediately for members without editing rights (after they type their username). Off, or for editors and administrators, it files a standard erasure request under Tools → Erase Personal Data for you to approve instead. Data export requests always go to Tools → Export Personal Data.', 'riviantrackr-passkeys' ); ?></p>
 							</div>
