@@ -18,7 +18,7 @@ final class CommentPromptIntegrationTest extends IntegrationTestCase {
 		update_option( SignupService::OPTION, [ 'enabled' => true ] );
 		$this->plugin()->signup()->flush();
 		$this->join_page = $this->page_with( '[riviantrackr_signup]', 'join' );
-		$this->set_settings( [ 'register_page_id' => $this->join_page ] );
+		$this->set_settings( [ 'register_page_id' => $this->join_page, 'comment_layout' => false ] );
 		$this->post = self::factory()->post->create( [ 'comment_status' => 'open' ] );
 		$this->go_to( get_permalink( $this->post ) );
 		$GLOBALS['post'] = get_post( $this->post ); // Inside the loop, as single.php calls comment_form().

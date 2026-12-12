@@ -42,6 +42,7 @@ final class Plugin {
 	private Checklists $checklists;
 	private CommentPrompt $comments;
 	private TwoStep $two_step;
+	private Comments $comment_list;
 
 	public static function instance(): Plugin {
 		if ( null === self::$instance ) {
@@ -78,6 +79,7 @@ final class Plugin {
 		$this->checklists       = new Checklists();
 		$this->comments         = new CommentPrompt( $this->settings, $this->signup );
 		$this->two_step         = new TwoStep( $this->limiter, $this->settings );
+		$this->comment_list     = new Comments( $this->settings, $this->signup, $this->invites, $this->emails );
 		$this->admin            = new Admin( $this->settings, $this->store, $this->signup );
 	}
 
@@ -110,6 +112,7 @@ final class Plugin {
 		$this->checklists->register_hooks();
 		$this->comments->register_hooks();
 		$this->two_step->register_hooks();
+		$this->comment_list->register_hooks();
 
 		if ( is_admin() ) {
 			$this->admin->register_hooks();
@@ -131,5 +134,9 @@ final class Plugin {
 
 	public function signup(): SignupService {
 		return $this->signup;
+	}
+
+	public function comment_list(): Comments {
+		return $this->comment_list;
 	}
 }

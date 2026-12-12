@@ -364,7 +364,7 @@ final class InviteService {
 	 * Render any message in the branded HTML template (logo, palette, gold
 	 * button, fallback link). Shared by invitations and signup verification.
 	 *
-	 * @param array<string,string> $args     subject, body (plain text), link, button, footnote.
+	 * @param array<string,string> $args     subject, body (plain text), link, button, footnote, and optionally unsubscribe (a URL shown as "Stop these emails" under the card).
 	 * @param array|null           $template Optional overrides: logo_id, theme.
 	 * @return array{subject:string,html:string,text:string}
 	 */
@@ -377,6 +377,7 @@ final class InviteService {
 		$link     = (string) ( $args['link'] ?? '' );
 		$button   = (string) ( $args['button'] ?? '' );
 		$footnote = (string) ( $args['footnote'] ?? '' );
+		$unsub    = (string) ( $args['unsubscribe'] ?? '' );
 		$site     = (string) get_bloginfo( 'name' );
 		$home     = home_url( '/' );
 		$font     = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
@@ -420,6 +421,7 @@ final class InviteService {
 			. '</td></tr>'
 			. '<tr><td align="center" style="padding:20px 8px 0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">'
 			. '<a href="' . esc_url( $home ) . '" style="color:' . $c['muted'] . ';text-decoration:none;">' . esc_html( $site ) . '</a>'
+			. ( '' !== $unsub ? ' &middot; <a href="' . esc_url( $unsub ) . '" style="color:' . $c['muted'] . ';">' . esc_html__( 'Stop these emails', 'riviantrackr-passkeys' ) . '</a>' : '' )
 			. '</td></tr>'
 			. '</table></td></tr></table></body></html>';
 
@@ -429,6 +431,9 @@ final class InviteService {
 		}
 		if ( '' !== $footnote ) {
 			$text .= "\n\n" . $footnote;
+		}
+		if ( '' !== $unsub ) {
+			$text .= "\n\n" . __( 'Stop these emails', 'riviantrackr-passkeys' ) . ': ' . $unsub;
 		}
 		$text .= "\n";
 
