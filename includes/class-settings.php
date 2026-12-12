@@ -41,6 +41,7 @@ final class Settings {
 			'account_menu_item' => false,
 			'self_delete'       => true,
 			'comment_prompt'    => true,
+			'comment_layout'    => true,
 		];
 	}
 
@@ -192,6 +193,13 @@ final class Settings {
 	}
 
 	/**
+	 * Whether the plugin's comment section replaces the theme's comments.php.
+	 */
+	public function uses_comment_layout(): bool {
+		return ! empty( $this->get( 'comment_layout' ) );
+	}
+
+	/**
 	 * Whether wp-login.php's login/register/reset screens should be sent to
 	 * the custom pages. Cheap enough to call at plugins_loaded: no permalink
 	 * lookup, just the stored toggle and page IDs.
@@ -300,6 +308,7 @@ final class Settings {
 		$out['account_menu_item'] = ! empty( $input['account_menu_item'] );
 		$out['self_delete']       = ! empty( $input['self_delete'] );
 		$out['comment_prompt']    = ! empty( $input['comment_prompt'] );
+		$out['comment_layout']    = ! empty( $input['comment_layout'] );
 
 		if ( $out['redirect_wp_login'] && 0 === $out['login_page_id'] && 0 === $out['reset_page_id'] && function_exists( 'add_settings_error' ) ) {
 			add_settings_error(

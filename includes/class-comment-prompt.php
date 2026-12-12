@@ -96,7 +96,7 @@ final class CommentPrompt {
 	 * will show it, so it does not paint unstyled first.
 	 */
 	public function maybe_enqueue(): void {
-		if ( ! is_user_logged_in() && is_singular() && comments_open() ) {
+		if ( ! $this->settings->uses_comment_layout() && ! is_user_logged_in() && is_singular() && comments_open() ) {
 			$this->enqueue_style();
 		}
 	}
@@ -105,7 +105,8 @@ final class CommentPrompt {
 	 * The card above the fields for signed-out visitors (comment_form_top).
 	 */
 	public function render_top(): void {
-		if ( is_user_logged_in() ) {
+		// The plugin's comment layout has its own sign-in line.
+		if ( is_user_logged_in() || $this->settings->uses_comment_layout() ) {
 			return;
 		}
 		echo $this->markup( false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in card().
@@ -120,7 +121,7 @@ final class CommentPrompt {
 	 */
 	public function filter_defaults( $defaults ): array {
 		$defaults = is_array( $defaults ) ? $defaults : [];
-		if ( ! is_user_logged_in() && get_option( 'comment_registration' ) ) {
+		if ( ! $this->settings->uses_comment_layout() && ! is_user_logged_in() && get_option( 'comment_registration' ) ) {
 			$card = $this->markup( true );
 			if ( '' !== $card ) {
 				$defaults['must_log_in'] = $card;

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-12
+
+### Added
+- **The plugin's own comment section** (Settings → Passkeys → "Use the plugin's comment layout", on by default). It replaces the theme's `comments.php` through the `comments_template` filter:
+  - The form comes first. Signed-out visitors see the textarea, Name and "Email, never shown", and one line, "Have an account? Sign in to skip the name and email." Members see "Commenting as Name" with their photo or initials. The comment card from 1.11 is skipped while this layout is on.
+  - Threads with the latest activity come first. Five show, then "Show more comments" adds ten at a time. Each thread shows two replies, then "Show N more replies". Replies are one level deep, and a reply to a reply starts with "Replying to Name".
+  - Every comment is in the HTML, so the page is the same for every signed-out visitor (Cloudflare APO) and readable without JavaScript. `assets/passkeys-comment-list.js` only folds and unfolds, and opens whatever a `#comment-123` link points to.
+  - Avatars are the member's uploaded photo or plain initials; no Gravatar requests. The post author's comments carry an "Author" tag, and members with a garage get an owner tag from their default vehicle ("R2 owner"), which they can hide from the form (user meta `riviantrackr_passkeys_comment_badge`).
+  - Short dates in mono ("Oct 18"), with the full date on hover. Light and dark styles in `assets/passkeys-comment-list.css`.
+- **Reply emails.** "Email me when someone replies" (ticked by default) stores comment meta `rtpk_notify`. When a reply to that comment is approved, straight away or later from moderation, the commenter gets one branded email with the reply and a link to it. No email for replying to yourself, or to the post author, who already gets WordPress's own notice. Each email has a "Stop these emails" link and `List-Unsubscribe` / one-click headers; the link (`wp-login.php?action=rtpk-comment-unsub`, signed with the auth salt) asks before it stops reply emails for that address. `InviteService::render_branded()` takes an optional `unsubscribe` URL for the footer.
+- `Comments`, `CommentThreads` (pure: threading, initials, dates, owner tag, email rules). Uninstall removes the new meta.
+
 ## [1.13.1] - 2026-12-12
 
 ### Fixed
