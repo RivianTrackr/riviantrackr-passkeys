@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-12
+
+### Added
+- **Two-step verification for password sign-ins.** Members turn it on under My Account → Security: scan a QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and so on), enter the first code, and save 10 one-time backup codes. From then on a right password on wp-login.php (or the `[riviantrackr_login]` form, which posts there) shows a code screen instead of signing in, and the session starts only after a good code or backup code. Passkey sign-ins never ask for it. The card shows only for accounts that have a password. Members can make new backup codes or turn it off with a current code.
+- Codes are RFC 6238 (SHA-1, 30 seconds, 6 digits, one step of clock drift). A code can't be used twice, a backup code is used up, and the code screen is single use, valid 10 minutes and allows 5 wrong codes (plus 10 tries per 15 minutes per member). The secret is encrypted with a key from the auth salt (`sodium_crypto_secretbox`) and backup codes are stored as HMACs, in user meta `riviantrackr_passkeys_two_step`. Other password sign-ins for those members (XML-RPC, plugins calling `wp_signon()`) are refused with `rtpk_two_step_required`; application passwords still work.
+- Admins see the status on a member's profile screen in wp-admin and can turn it off there for someone who lost their phone and backup codes.
+- REST: `POST account/two-step/setup`, `account/two-step/enable`, `account/two-step/codes`, `account/two-step/disable`. Actions `riviantrackr_passkeys_two_step_enabled` and `_disabled`. `Totp`, `TwoStep`; the QR code is drawn by `assets/passkeys-qr.min.js` (bundles qrcode-generator, MIT), loaded only when setup starts. Uninstall removes the meta.
+
 ## [1.12.1] - 2026-12-02
 
 ### Changed

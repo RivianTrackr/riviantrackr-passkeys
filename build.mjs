@@ -5,6 +5,18 @@ const js = ['passkeys-core', 'passkeys-login', 'passkeys-manage', 'passkeys-invi
 const css = ['passkeys-login', 'passkeys-manage', 'passkeys-admin', 'passkeys-setup', 'passkeys-signup', 'passkeys-login-page', 'passkeys-reset-page', 'passkeys-setup-page', 'passkeys-wp-login', 'passkeys-account', 'passkeys-garage', 'passkeys-comments'];
 
 await Promise.all([
+	// The QR code drawer bundles its library, so it is built on its own and
+	// always loaded minified.
+	build({
+		entryPoints: ['assets/passkeys-qr.js'],
+		outfile: 'assets/passkeys-qr.min.js',
+		bundle: true,
+		format: 'iife',
+		minify: true,
+		target: ['es2017'],
+		legalComments: 'inline',
+		logLevel: 'warning',
+	}),
 	...js.map((name) =>
 		build({
 			entryPoints: [`assets/${name}.js`],
@@ -25,4 +37,4 @@ await Promise.all([
 	),
 ]);
 
-console.log(`Built ${js.length} scripts and ${css.length} stylesheets.`);
+console.log(`Built ${js.length + 1} scripts and ${css.length} stylesheets.`);

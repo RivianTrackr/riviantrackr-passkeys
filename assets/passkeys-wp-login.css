@@ -362,6 +362,25 @@ body.rtpk-branded.login .privacy-policy-page-link a {
 	color: var(--rtpk-text-muted);
 }
 
+/* Two-step verification code screen */
+body.login .rtpk-two-step-form__lede {
+	margin-bottom: 16px;
+}
+
+body.login .rtpk-two-step-form__hint {
+	margin: -8px 0 16px;
+	font-size: 13px;
+}
+
+body.rtpk-branded.login form p.rtpk-two-step-form__hint {
+	color: var(--rtpk-text-secondary);
+}
+
+body.login #rtpk-code {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.08em;
+}
+
 /* Password strength meter + reset-form hints */
 body.rtpk-branded.login .pw-weak,
 body.rtpk-branded.login .indicator-hint,

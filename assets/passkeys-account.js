@@ -2,8 +2,8 @@
  * RivianTrackr Passkeys — member account page.
  * Tab switching (URL hash), avatar upload, profile save, the garage
  * (vehicles and their wheels), password change or reset link, sign out
- * other devices, delete review / remove favourite, data export and account
- * deletion.
+ * other devices, two-step verification, delete review / remove favourite,
+ * data export and account deletion.
  */
 (function (window, document) {
 	'use strict';
@@ -339,6 +339,7 @@
 		}
 
 		setupGarage(root, msg);
+		setupTwoStep(root, msg);
 
 		/* ---------------------------------------------- reviews & favs */
 
@@ -421,6 +422,167 @@
 					}
 				});
 		}
+	}
+
+	/* -------------------------------------------------------- two-step */
+
+	/**
+	 * Two-step verification card: set up (QR code, first code), show the
+	 * backup codes once, make new ones or turn it off with a code.
+	 */
+	function setupTwoStep(root, msg) {
+		var box = root.querySelector('[data-rtpk-two-step]');
+		if (!box) {
+			return;
+		}
+		var off = box.querySelector('[data-rtpk-2s-off]');
+		var setupPanel = box.querySelector('[data-rtpk-2s-setup]');
+		var codesPanel = box.querySelector('[data-rtpk-2s-codes]');
+		var startBtn = box.querySelector('[data-rtpk-2s-start]');
+		var enableForm = box.querySelector('[data-rtpk-2s-enable]');
+		var manageForm = box.querySelector('[data-rtpk-2s-manage]');
+		var codes = [];
+
+		function showCodes(list) {
+			codes = list || [];
+			var ul = codesPanel.querySelector('[data-rtpk-2s-list]');
+			ul.textContent = '';
+			codes.forEach(function (code) {
+				var li = document.createElement('li');
+				li.textContent = code;
+				ul.appendChild(li);
+			});
+			toArray(box.children).forEach(function (child) {
+				if (child.matches('[data-rtpk-2s-off], [data-rtpk-2s-setup], [data-rtpk-2s-on]')) {
+					child.hidden = true;
+				}
+			});
+			codesPanel.hidden = false;
+			codesPanel.querySelector('[data-rtpk-2s-done]').focus();
+		}
+
+		function reload() {
+			window.location.hash = 'security';
+			window.location.reload();
+		}
+
+		function fieldError(form, err) {
+			if (err && err.status === 400) {
+				showErrors(form, { code: err.message });
+				showMsg(msg, '');
+			} else {
+				showMsg(msg, describe(err), 'error');
+			}
+		}
+
+		function loadQr() {
+			if (window.rtpkQr) {
+				return Promise.resolve(window.rtpkQr);
+			}
+			return new Promise(function (resolve, reject) {
+				var script = document.createElement('script');
+				script.src = cfg.qrScript;
+				script.onload = function () {
+					resolve(window.rtpkQr);
+				};
+				script.onerror = reject;
+				document.head.appendChild(script);
+			});
+		}
+
+		if (startBtn) {
+			startBtn.addEventListener('click', function () {
+				setBusy(startBtn, true);
+				showMsg(msg, '');
+				api('account/two-step/setup', {})
+					.then(function (result) {
+						setupPanel.querySelector('[data-rtpk-2s-key]').textContent = result.key;
+						setupPanel.querySelector('[data-rtpk-2s-link]').setAttribute('href', result.uri);
+						off.hidden = true;
+						setupPanel.hidden = false;
+						enableForm.querySelector('input[name="code"]').focus();
+						return loadQr().then(function (qr) {
+							setupPanel.querySelector('[data-rtpk-2s-qr]').innerHTML = qr(result.uri, i18n.twoStepQr || '');
+						}, function () {
+							/* The key and link still work without the picture. */
+						});
+					})
+					.catch(function (err) {
+						showMsg(msg, describe(err), 'error');
+					})
+					.then(function () {
+						setBusy(startBtn, false);
+					});
+			});
+
+			box.querySelector('[data-rtpk-2s-cancel]').addEventListener('click', function () {
+				setupPanel.hidden = true;
+				off.hidden = false;
+				clearErrors(enableForm);
+				enableForm.reset();
+				startBtn.focus();
+			});
+		}
+
+		if (enableForm) {
+			enableForm.addEventListener('submit', function (event) {
+				event.preventDefault();
+				var submit = enableForm.querySelector('[type="submit"]');
+				clearErrors(enableForm);
+				setBusy(submit, true);
+				api('account/two-step/enable', { code: enableForm.querySelector('input[name="code"]').value })
+					.then(function (result) {
+						showCodes(result.codes);
+						showMsg(msg, result.message, 'success');
+					})
+					.catch(function (err) {
+						fieldError(enableForm, err);
+					})
+					.then(function () {
+						setBusy(submit, false);
+					});
+			});
+		}
+
+		if (manageForm) {
+			manageForm.addEventListener('submit', function (event) {
+				event.preventDefault();
+				var button = event.submitter || manageForm.querySelector('[data-rtpk-2s-do]');
+				var action = button.getAttribute('data-rtpk-2s-do');
+				if (action === 'disable' && !window.confirm(i18n.twoStepConfirmOff || 'Turn off two-step verification?')) {
+					return;
+				}
+				clearErrors(manageForm);
+				setBusy(button, true);
+				api('account/two-step/' + action, { code: manageForm.querySelector('input[name="code"]').value })
+					.then(function (result) {
+						manageForm.reset();
+						if (action === 'disable') {
+							reload();
+							return;
+						}
+						showCodes(result.codes);
+						showMsg(msg, result.message, 'success');
+					})
+					.catch(function (err) {
+						fieldError(manageForm, err);
+					})
+					.then(function () {
+						setBusy(button, false);
+					});
+			});
+		}
+
+		codesPanel.querySelector('[data-rtpk-2s-copy]').addEventListener('click', function () {
+			var text = codes.join('\n');
+			if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
+				window.navigator.clipboard.writeText(text).then(function () {
+					showMsg(msg, i18n.copied || 'Copied.', 'success');
+				}, function () {});
+			}
+		});
+
+		codesPanel.querySelector('[data-rtpk-2s-done]').addEventListener('click', reload);
 	}
 
 	/* ---------------------------------------------------------- garage */
