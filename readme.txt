@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.13.1
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.14.0 =
+* New comment section: the form first, threads with the latest activity first, five at a time, two replies per thread before "Show more replies", initials or member photos instead of Gravatar, Author and owner tags, and an "Email me when someone replies" box with a one-click unsubscribe. On by default; turn it off under Settings → Passkeys.
 
 = 1.13.1 =
 * Invitation links no longer sign in members who have two-step verification on; they sign in with their password and code instead.

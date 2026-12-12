@@ -4,7 +4,7 @@
  *
  * Removes the credentials and pending-signup tables, settings, transients, the scheduled
  * cleanup and the plugin's user meta (handles, invitations, password flag, avatar
- * pointer, garage, checklists, two-step; uploaded photos stay in the media library) unless "Keep passkeys when the plugin is deleted" is enabled.
+ * pointer, garage, checklists, two-step, comment owner tag; reply-email comment meta; uploaded photos stay in the media library) unless "Keep passkeys when the plugin is deleted" is enabled.
  *
  * @package RivianTrackr_Passkeys
  */
@@ -39,7 +39,7 @@ delete_option( 'riviantrackr_passkeys_db_version' );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s )",
+		"DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s )",
 		'riviantrackr_passkeys_user_handle',
 		'riviantrackr_passkeys_invite',
 		'riviantrackr_passkeys_invited_at',
@@ -48,9 +48,13 @@ $wpdb->query(
 		'riviantrackr_passkeys_garage',
 		'riviantrackr_passkeys_checklists',
 		'riviantrackr_passkeys_two_step',
-		'riviantrackr_passkeys_two_step_setup'
+		'riviantrackr_passkeys_two_step_setup',
+		'riviantrackr_passkeys_comment_badge'
 	)
 );
+
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->commentmeta} WHERE meta_key IN ( %s, %s )", 'rtpk_notify', 'rtpk_notified' ) );
 
 $rtpk_table = $wpdb->prefix . 'riviantrackr_passkeys';
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
