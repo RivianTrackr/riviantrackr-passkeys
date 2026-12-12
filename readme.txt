@@ -65,6 +65,7 @@ Yes. Set the relying party ID to the parent domain and list each subdomain origi
 
 = 1.14.1 =
 * Comment form checkboxes are drawn by the plugin: an outlined box, gold with a dark tick when ticked. In dark mode the theme's version showed a ticked box as a blank white square.
+* "Show more comments" now goes away once every thread is showing.
 
 = 1.14.0 =
 * New comment section: the form first, threads with the latest activity first, five at a time, two replies per thread before "Show more replies", initials or member photos instead of Gravatar, Author and owner tags, and an "Email me when someone replies" box with a one-click unsubscribe. On by default; turn it off under Settings → Passkeys.
