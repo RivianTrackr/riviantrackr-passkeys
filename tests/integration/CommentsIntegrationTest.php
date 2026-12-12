@@ -108,8 +108,11 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 		$this->assertSame( 'Jeff replied to your comment', $mail->subject );
 		$this->assertStringContainsString( 'Good point', $mail->body );
 		$this->assertStringContainsString( 'Stop these emails', $mail->body );
-		$this->assertStringContainsString( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $mail->header );
-		$this->assertStringContainsString( 'action=rtpk-comment-unsub', (string) preg_replace( '/\r?\n[ \t]+/', '', $mail->header ), 'header lines may be folded' );
+		// Raw values, as API mailers (WP Mail SMTP on the site) send them;
+		// PHP mail() would Q-encode the long URL in the rendered header.
+		$headers = array_column( tests_retrieve_phpmailer_instance()->getCustomHeaders(), 1, 0 );
+		$this->assertSame( 'List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post'] ?? '' );
+		$this->assertStringStartsWith( '<' . site_url( 'wp-login.php?action=rtpk-comment-unsub&c=' . $parent ), $headers['List-Unsubscribe'] ?? '' );
 	}
 
 	public function test_no_email_without_the_box_ticked(): void {
