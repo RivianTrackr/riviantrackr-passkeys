@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-12
+
+### Fixed
+- **Comment form checkboxes.** Blocksy styles `.comment-form input[type=checkbox]` itself (no native look, a white tick on its palette colour), so in dark mode a ticked box showed as a blank white square and `accent-color` did nothing. The plugin now draws them: an outlined box on the input colour, gold with a dark tick when ticked, in both modes.
+
 ## [1.14.0] - 2026-12-12
 
 ### Added
