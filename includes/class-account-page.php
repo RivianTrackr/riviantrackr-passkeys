@@ -302,6 +302,7 @@ final class AccountPage {
 						'types'    => array_keys( Avatars::TYPES ),
 					],
 					'garage'  => $this->garage_config(),
+					'qrScript' => RTPK_URL . 'assets/passkeys-qr.min.js?ver=' . rawurlencode( Helpers::asset_version( 'assets/passkeys-qr.min.js' ) ),
 					'i18n'    => [
 						'saving'               => __( 'Saving…', 'riviantrackr-passkeys' ),
 						'working'              => __( 'Working…', 'riviantrackr-passkeys' ),
@@ -309,6 +310,9 @@ final class AccountPage {
 						'confirmDeleteReview'  => __( 'Delete this review? This cannot be undone.', 'riviantrackr-passkeys' ),
 						'confirmRemoveFav'     => __( 'Remove this tire from your saved tires?', 'riviantrackr-passkeys' ),
 						'confirmSignOutOthers' => __( 'Sign out of every other browser and device? This one stays signed in.', 'riviantrackr-passkeys' ),
+						'twoStepQr'            => __( 'QR code for your authenticator app', 'riviantrackr-passkeys' ),
+						'twoStepConfirmOff'    => __( 'Turn off two-step verification? Signing in will only need your password.', 'riviantrackr-passkeys' ),
+						'copied'               => __( 'Copied.', 'riviantrackr-passkeys' ),
 						'confirmDeleteAccount' => __( 'Delete your account? This cannot be undone.', 'riviantrackr-passkeys' ),
 						'uploading'            => __( 'Uploading…', 'riviantrackr-passkeys' ),
 						'changePhoto'          => __( 'Change photo', 'riviantrackr-passkeys' ),
@@ -912,6 +916,8 @@ final class AccountPage {
 				<button type="button" class="rtpk-account__textbtn" data-rtpk-password-link><?php esc_html_e( 'Email me a reset link', 'riviantrackr-passkeys' ); ?></button>
 			</p>
 		</div>
+
+		<?php echo $this->render_two_step( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render_two_step(). ?>
 		<?php endif; ?>
 
 		<div class="rtpk-account__block rtpk-account__card rtpk-account__card--row">
@@ -920,6 +926,91 @@ final class AccountPage {
 				<p class="rtpk-account__desc"><?php esc_html_e( 'Lost a phone or used a shared computer? End every session except this one.', 'riviantrackr-passkeys' ); ?></p>
 			</div>
 			<button type="button" class="rtpk-btn rtpk-btn--secondary" data-rtpk-signout-others><?php esc_html_e( 'Sign out other devices', 'riviantrackr-passkeys' ); ?></button>
+		</div>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Two-step verification card: off (set up), setup steps, backup codes,
+	 * and on (new backup codes, turn off). Only for accounts with a password.
+	 */
+	public function render_two_step( \WP_User $user ): string {
+		$status = TwoStep::status( $user->ID );
+
+		ob_start();
+		?>
+		<div class="rtpk-account__block rtpk-account__card rtpk-two-step" data-rtpk-two-step>
+			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Two-step verification', 'riviantrackr-passkeys' ); ?></h4>
+
+			<?php if ( $status['enabled'] ) : ?>
+			<div data-rtpk-2s-on>
+				<p class="rtpk-account__desc">
+					<?php
+					printf(
+						/* translators: 1: date, 2: number of backup codes */
+						esc_html__( 'On since %1$s. Signing in with your password also asks for a code from your authenticator app. %2$d backup codes left.', 'riviantrackr-passkeys' ),
+						esc_html( date_i18n( (string) get_option( 'date_format' ), $status['since'] ) ),
+						(int) $status['codes_left']
+					);
+					?>
+				</p>
+				<form class="rtpk-account__form" data-rtpk-2s-manage novalidate>
+					<div class="rtpk-account__field" data-rtpk-field="code">
+						<label class="rtpk-account__label" for="rtpk-2s-manage-code"><?php esc_html_e( 'Code from your app, or a backup code', 'riviantrackr-passkeys' ); ?></label>
+						<input class="rtpk-account__input rtpk-two-step__code" type="text" id="rtpk-2s-manage-code" name="code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="12" required>
+						<p class="rtpk-account__error" data-rtpk-error hidden></p>
+					</div>
+					<div class="rtpk-account__actions">
+						<button type="submit" class="rtpk-btn rtpk-btn--secondary" data-rtpk-2s-do="codes"><?php esc_html_e( 'Get new backup codes', 'riviantrackr-passkeys' ); ?></button>
+						<button type="submit" class="rtpk-btn rtpk-btn--ghost" data-rtpk-2s-do="disable"><?php esc_html_e( 'Turn off', 'riviantrackr-passkeys' ); ?></button>
+						<span class="rtpk-account__inline-msg" data-rtpk-form-msg role="status" aria-live="polite"></span>
+					</div>
+				</form>
+			</div>
+			<?php else : ?>
+			<div class="rtpk-account__card--row rtpk-two-step__intro" data-rtpk-2s-off>
+				<p class="rtpk-account__desc"><?php esc_html_e( 'When you sign in with your password, also enter a code from an authenticator app like Google Authenticator, Microsoft Authenticator or 1Password. Passkey sign-ins don’t need it.', 'riviantrackr-passkeys' ); ?></p>
+				<button type="button" class="rtpk-btn rtpk-btn--secondary" data-rtpk-2s-start><?php esc_html_e( 'Set up', 'riviantrackr-passkeys' ); ?></button>
+			</div>
+			<div class="rtpk-two-step__setup" data-rtpk-2s-setup hidden>
+				<ol class="rtpk-two-step__steps">
+					<li>
+						<p class="rtpk-account__desc"><?php esc_html_e( 'Scan this QR code with your authenticator app.', 'riviantrackr-passkeys' ); ?></p>
+						<div class="rtpk-two-step__qr" data-rtpk-2s-qr></div>
+						<p class="rtpk-account__help">
+							<?php esc_html_e( 'Can’t scan it?', 'riviantrackr-passkeys' ); ?>
+							<a href="#" data-rtpk-2s-link><?php esc_html_e( 'Open it in your authenticator app', 'riviantrackr-passkeys' ); ?></a>
+							<?php esc_html_e( 'or type this key:', 'riviantrackr-passkeys' ); ?>
+							<code class="rtpk-two-step__key" data-rtpk-2s-key></code>
+						</p>
+					</li>
+					<li>
+						<form class="rtpk-account__form" data-rtpk-2s-enable novalidate>
+							<div class="rtpk-account__field" data-rtpk-field="code">
+								<label class="rtpk-account__label" for="rtpk-2s-code"><?php esc_html_e( 'Enter the 6-digit code it shows', 'riviantrackr-passkeys' ); ?></label>
+								<input class="rtpk-account__input rtpk-two-step__code" type="text" id="rtpk-2s-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+								<p class="rtpk-account__error" data-rtpk-error hidden></p>
+							</div>
+							<div class="rtpk-account__actions">
+								<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Turn on', 'riviantrackr-passkeys' ); ?></button>
+								<button type="button" class="rtpk-btn rtpk-btn--ghost" data-rtpk-2s-cancel><?php esc_html_e( 'Cancel', 'riviantrackr-passkeys' ); ?></button>
+								<span class="rtpk-account__inline-msg" data-rtpk-form-msg role="status" aria-live="polite"></span>
+							</div>
+						</form>
+					</li>
+				</ol>
+			</div>
+			<?php endif; ?>
+
+			<div class="rtpk-two-step__codes" data-rtpk-2s-codes hidden>
+				<p class="rtpk-account__desc"><strong><?php esc_html_e( 'Save these backup codes somewhere safe.', 'riviantrackr-passkeys' ); ?></strong> <?php esc_html_e( 'Each one signs you in once if you don’t have your phone. They won’t be shown again.', 'riviantrackr-passkeys' ); ?></p>
+				<ul class="rtpk-two-step__list" data-rtpk-2s-list></ul>
+				<div class="rtpk-account__actions">
+					<button type="button" class="rtpk-btn rtpk-btn--secondary" data-rtpk-2s-copy><?php esc_html_e( 'Copy codes', 'riviantrackr-passkeys' ); ?></button>
+					<button type="button" class="rtpk-btn rtpk-btn--primary" data-rtpk-2s-done><?php esc_html_e( 'I saved them', 'riviantrackr-passkeys' ); ?></button>
+				</div>
+			</div>
 		</div>
 		<?php
 		return (string) ob_get_clean();
