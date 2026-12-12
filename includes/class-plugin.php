@@ -41,6 +41,7 @@ final class Plugin {
 	private Garage $garage;
 	private Checklists $checklists;
 	private CommentPrompt $comments;
+	private TwoStep $two_step;
 
 	public static function instance(): Plugin {
 		if ( null === self::$instance ) {
@@ -76,6 +77,7 @@ final class Plugin {
 		$this->garage           = new Garage( $this->settings );
 		$this->checklists       = new Checklists();
 		$this->comments         = new CommentPrompt( $this->settings, $this->signup );
+		$this->two_step         = new TwoStep( $this->limiter, $this->settings );
 		$this->admin            = new Admin( $this->settings, $this->store, $this->signup );
 	}
 
@@ -107,6 +109,7 @@ final class Plugin {
 		$this->garage->register_hooks();
 		$this->checklists->register_hooks();
 		$this->comments->register_hooks();
+		$this->two_step->register_hooks();
 
 		if ( is_admin() ) {
 			$this->admin->register_hooks();
