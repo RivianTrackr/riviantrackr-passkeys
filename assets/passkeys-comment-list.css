@@ -549,6 +549,12 @@ html[data-rt-theme="light"] .rtpk-comments {
 	display: flex;
 }
 
+/* The script hides the wrap once every thread shows; display: flex above
+   would otherwise beat the hidden attribute. */
+.rtpk-comments__more-wrap[hidden] {
+	display: none;
+}
+
 #comments.rtpk-comments .rtpk-comments__more {
 	display: inline-flex;
 	align-items: center;
