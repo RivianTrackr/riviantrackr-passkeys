@@ -206,12 +206,59 @@ html[data-rt-theme="light"] .rtpk-comments {
 	cursor: pointer;
 }
 
+/* The theme draws its own checkbox (no native look, a white tick on its
+   palette colour, which reads as a blank white square in dark mode), so
+   draw ours: an outlined box, gold with a dark tick when ticked. */
 #comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"] {
+	position: relative;
+	top: 0;
 	flex: none;
 	width: 18px;
+	min-width: 18px;
 	height: 18px;
 	margin: 0;
-	accent-color: var(--rtpk-c-gold);
+	padding: 0;
+	border: 1px solid var(--rtpk-c-line-strong);
+	border-radius: 4px;
+	background: var(--rtpk-c-input);
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]:hover {
+	border-color: color-mix(in srgb, var(--rtpk-c-gold) 55%, var(--rtpk-c-line-strong));
+}
+
+#comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]:checked {
+	border-color: var(--rtpk-c-gold);
+	background: var(--rtpk-c-gold);
+}
+
+#comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	top: -2px;
+	z-index: 2;
+	width: 9px;
+	height: 5px;
+	margin: auto;
+	border: 2px solid var(--rtpk-c-on-gold);
+	border-top: 0;
+	border-right: 0;
+	opacity: 0;
+	transform: rotate(-45deg);
+}
+
+#comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]:checked::before {
+	opacity: 1;
+}
+
+#comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--rtpk-c-gold);
+	outline-offset: 2px;
 }
 
 #comments.rtpk-comments .rtpk-c-form__check + .rtpk-c-form__check {
