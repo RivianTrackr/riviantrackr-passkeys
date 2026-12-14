@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-14
+
+### Fixed
+
+- The join form's checkbox row matches the fields above it: an outlined box on the card instead of a filled gray square, a medium-weight label, and the note wraps without a lone last word.
+
 ## [1.15.0] - 2026-12-14
 
 ### Added
