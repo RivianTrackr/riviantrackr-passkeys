@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-14
+
+### Fixed
+
+- **R2 starts at 2027.** The R2's first model year is 2027, so the garage no longer offers 2026 for it (`Vehicles` R2 gen1 now 2027 onward). The four garages that had a 2026 R2 were moved to 2027 on the site.
+
 ## [1.17.0] - 2026-12-14
 
 ### Added
