@@ -43,6 +43,7 @@
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
 html[data-rt-theme="light"] .rtpk-account {
+	--rtpk-switch-on: #157f3c;
 	--rtpk-bg: #ffffff;
 	--rtpk-bg-deep: #eeece7;
 	--rtpk-bg-hover: #eeece7;
@@ -1469,4 +1470,150 @@ white-space: nowrap;
 	color: var(--rtpk-heading);
 	font-size: 15px;
 	list-style: none;
+}
+
+/* Notifications tab: one row per email, an iOS-style switch that saves as it changes */
+.rtpk-notify .rtpk-account__desc {
+	margin-bottom: 0;
+}
+
+.rtpk-notify__mono {
+	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	font-size: 13px;
+}
+
+.rtpk-notify__list {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rtpk-notify__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+	padding: 14px 0;
+	border-top: 1px solid var(--rtpk-border);
+}
+
+.rtpk-notify__row:last-child {
+	padding-bottom: 0;
+}
+
+.rtpk-notify__text {
+	min-width: 0;
+}
+
+.rtpk-notify__label {
+	margin: 0 0 2px;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--rtpk-heading);
+}
+
+.rtpk-notify__desc {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--rtpk-text-secondary);
+}
+
+.rtpk-notify__error {
+	margin-top: 4px;
+	color: var(--rtpk-error);
+}
+
+.rtpk-notify .rt-alerts-tip {
+	margin-top: 6px;
+}
+
+.rtpk-notify__row .rtpk-btn {
+	flex-shrink: 0;
+}
+
+.rtpk-notify__alerts:disabled {
+	opacity: 1;
+	cursor: default;
+	color: var(--rtpk-text-secondary);
+}
+
+.rtpk-notify__note {
+	margin-top: 14px;
+	font-size: 13px;
+}
+
+.rtpk-notify__link {
+	margin: 20px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--rtpk-border);
+	font-size: 13px;
+	color: var(--rtpk-text-secondary);
+}
+
+.rtpk-switch {
+	position: relative;
+	display: inline-block;
+	flex-shrink: 0;
+	width: 44px;
+	height: 24px;
+	cursor: pointer;
+}
+
+.rtpk-switch input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.rtpk-switch input:disabled {
+	cursor: progress;
+}
+
+.rtpk-switch__track {
+	position: absolute;
+	inset: 0;
+	border-radius: 34px;
+	background: var(--rtpk-border-hover);
+	transition: background 0.2s ease;
+	pointer-events: none;
+}
+
+.rtpk-switch__track::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	transition: transform 0.2s ease;
+}
+
+.rtpk-switch input:checked + .rtpk-switch__track {
+	background: var(--rtpk-switch-on, #34c759);
+}
+
+.rtpk-switch input:checked + .rtpk-switch__track::after {
+	transform: translateX(20px);
+}
+
+.rtpk-switch input:focus-visible + .rtpk-switch__track {
+	outline: 2px solid var(--rtpk-accent);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rtpk-switch__track,
+	.rtpk-switch__track::after {
+		transition: none;
+	}
 }

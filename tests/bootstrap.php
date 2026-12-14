@@ -627,3 +627,27 @@ $GLOBALS['wpdb'] = new RTPK_Fake_Wpdb();
 
 require_once __DIR__ . '/FakeAuthenticator.php';
 require_once __DIR__ . '/FakePendingSignupStore.php';
+
+/* ---------------------------------------------------------- notifications */
+
+if ( ! function_exists( 'checked' ) ) {
+	function checked( $checked, $current = true, $display = true ) {
+		$out = (string) $checked === (string) $current ? " checked='checked'" : '';
+		if ( $display ) {
+			echo $out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Test stub.
+		}
+		return $out;
+	}
+}
+if ( ! function_exists( 'get_comments' ) ) {
+	function get_comments( $args = [] ) {
+		$GLOBALS['rtpk_test_get_comments'][] = $args;
+		return $GLOBALS['rtpk_test_comment_ids'] ?? [];
+	}
+}
+if ( ! function_exists( 'delete_comment_meta' ) ) {
+	function delete_comment_meta( $comment_id, $key ) {
+		$GLOBALS['rtpk_test_deleted_comment_meta'][] = [ (int) $comment_id, $key ];
+		return true;
+	}
+}
