@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.15.1
+Stable tag: 1.15.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.15.2 =
+* The passkey setup page shows its card even when the page itself is empty. New members no longer land on a blank screen after confirming their email.
 
 = 1.14.1 =
 * Comment form checkboxes are drawn by the plugin: an outlined box, gold with a dark tick when ticked. In dark mode the theme's version showed a ticked box as a blank white square.

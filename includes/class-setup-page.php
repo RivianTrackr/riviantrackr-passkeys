@@ -35,6 +35,27 @@ final class SetupPage {
 		add_filter( 'login_message', [ $this, 'login_message' ] );
 		add_filter( 'login_body_class', [ $this, 'body_class' ] );
 		add_shortcode( self::SHORTCODE, [ $this, 'shortcode' ] );
+		add_filter( 'the_content', [ $this, 'fill_page' ], 20 );
+	}
+
+	/**
+	 * The chosen setup page shows the card even when its content lacks the
+	 * shortcode. Without this an empty page left every new member on a blank
+	 * screen after confirming their email.
+	 *
+	 * @param string $content Rendered page content.
+	 */
+	public function fill_page( $content ): string {
+		$content = (string) $content;
+		$page_id = (int) $this->settings->get( 'setup_page_id' );
+		if ( $page_id <= 0 || ! is_page( $page_id ) || ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+		$page = get_post( $page_id );
+		if ( $page instanceof \WP_Post && has_shortcode( $page->post_content, self::SHORTCODE ) ) {
+			return $content;
+		}
+		return $content . $this->shortcode();
 	}
 
 	/**
