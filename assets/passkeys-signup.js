@@ -77,7 +77,7 @@
 			showMsg(msg, i18n.sending, 'info');
 
 			function post() {
-				return core.request(cfg.restUrl, 'signup/request', {
+				var body = {
 					email: email,
 					name: field('name') || '',
 					website: field('website') || '',
@@ -85,7 +85,12 @@
 					sig: field('sig') || '',
 					turnstile: turnstile,
 					redirect_to: returnTo
-				});
+				};
+				var extras = extraFields(form);
+				if (extras) {
+					body.extras = extras;
+				}
+				return core.request(cfg.restUrl, 'signup/request', body);
 			}
 
 			fresh
@@ -150,6 +155,22 @@
 			submit.classList.toggle('is-busy', !!busy);
 			submit.setAttribute('aria-busy', busy ? 'true' : 'false');
 		}
+	}
+
+	/**
+	 * Inputs other plugins put in the form (data-rtpk-extra), by name. A
+	 * checkbox counts only when ticked. null when there are none to send.
+	 */
+	function extraFields(form) {
+		var extras = null;
+		Array.prototype.forEach.call(form.querySelectorAll('[data-rtpk-extra][name]'), function (input) {
+			if ((input.type === 'checkbox' || input.type === 'radio') && !input.checked) {
+				return;
+			}
+			extras = extras || {};
+			extras[input.name] = input.value;
+		});
+		return extras;
 	}
 
 	/**

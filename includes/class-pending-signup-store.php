@@ -22,7 +22,7 @@ class PendingSignupStore {
 	}
 
 	/**
-	 * @param array{token_hash:string,email:string,display_name:string,ip_hash:string,expires_at:string,redirect_to?:string} $data Row data.
+	 * @param array{token_hash:string,email:string,display_name:string,ip_hash:string,expires_at:string,redirect_to?:string,extras?:array<string,string>} $data Row data.
 	 * @return int Inserted row ID, or 0 on failure.
 	 */
 	public function insert( array $data ): int {
@@ -35,11 +35,15 @@ class PendingSignupStore {
 			'created_at'   => Helpers::now(),
 			'expires_at'   => (string) $data['expires_at'],
 		];
-		// The column arrives with DB version 3; until an admin page load
-		// upgrades the table, the signup goes ahead without its return address.
+		// redirect_to arrives with DB version 3 and extras with 4. Until an
+		// admin page load upgrades the table, the signup goes ahead without them.
 		$redirect = (string) ( $data['redirect_to'] ?? '' );
-		if ( '' !== $redirect && Installer::is_current() ) {
+		if ( '' !== $redirect && Installer::has_version( 3 ) ) {
 			$row['redirect_to'] = $redirect;
+		}
+		$extras = $data['extras'] ?? [];
+		if ( is_array( $extras ) && [] !== $extras && Installer::has_version( 4 ) ) {
+			$row['extras'] = (string) wp_json_encode( $extras );
 		}
 		$ok = $wpdb->insert( $this->table, $row, array_fill( 0, count( $row ), '%s' ) );
 		return $ok ? (int) $wpdb->insert_id : 0;
@@ -99,8 +103,17 @@ class PendingSignupStore {
 			'display_name' => (string) $row['display_name'],
 			'ip_hash'      => (string) $row['ip_hash'],
 			'redirect_to'  => (string) ( $row['redirect_to'] ?? '' ),
+			'extras'       => self::decode_extras( (string) ( $row['extras'] ?? '' ) ),
 			'created_at'   => (string) $row['created_at'],
 			'expires_at'   => (string) $row['expires_at'],
 		];
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	public static function decode_extras( string $json ): array {
+		$data = '' !== $json ? json_decode( $json, true ) : null;
+		return is_array( $data ) ? SignupService::sanitize_extras( $data ) : [];
 	}
 }

@@ -23,6 +23,8 @@ final class SignupService {
 	private const FORM_TOKEN_MAX_AGE = 12 * HOUR_IN_SECONDS;
 	private const NAME_MAX_LENGTH    = 60;
 	private const RETURN_MAX_LENGTH  = 2000;
+	private const EXTRAS_MAX_KEYS    = 10;
+	private const EXTRAS_MAX_LENGTH  = 100;
 
 	/** @var array<string,mixed>|null */
 	private ?array $cache = null;
@@ -137,6 +139,28 @@ final class SignupService {
 	}
 
 	/**
+	 * Fields other plugins add to the form (riviantrackr_passkeys_signup_fields):
+	 * at most ten, keys of [a-z0-9_], short plain-text values. Pure apart
+	 * from sanitize_text_field().
+	 *
+	 * @param array<mixed> $raw Submitted extras.
+	 * @return array<string,string>
+	 */
+	public static function sanitize_extras( array $raw ): array {
+		$clean = [];
+		foreach ( $raw as $key => $value ) {
+			if ( count( $clean ) >= self::EXTRAS_MAX_KEYS ) {
+				break;
+			}
+			if ( ! is_string( $key ) || ! preg_match( '/^[a-z0-9_]{1,32}$/', $key ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$clean[ $key ] = substr( sanitize_text_field( (string) $value ), 0, self::EXTRAS_MAX_LENGTH );
+		}
+		return $clean;
+	}
+
+	/**
 	 * @return string[]
 	 */
 	public function blocked_domains(): array {
@@ -238,7 +262,7 @@ final class SignupService {
 	 * success payload whether or not an email was actually sent, so the
 	 * response does not reveal which addresses have accounts.
 	 *
-	 * @param array<string,mixed> $input email, name, website (honeypot), ts, sig, turnstile, redirect_to.
+	 * @param array<string,mixed> $input email, name, website (honeypot), ts, sig, turnstile, redirect_to, extras.
 	 * @param string              $ip    Client IP for rate limiting.
 	 * @return array{success:bool,message:string}|\WP_Error
 	 */
@@ -322,6 +346,7 @@ final class SignupService {
 				'display_name' => $name,
 				'ip_hash'      => hash_hmac( 'sha256', $ip, (string) wp_salt() ),
 				'redirect_to'  => self::return_url( (string) ( $input['redirect_to'] ?? '' ) ),
+				'extras'       => self::sanitize_extras( is_array( $input['extras'] ?? null ) ? $input['extras'] : [] ),
 				'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + $this->expiry_seconds() ),
 			]
 		);
@@ -454,7 +479,8 @@ final class SignupService {
 		 * Fires after a verified signup has created its user account.
 		 *
 		 * @param \WP_User            $user New member.
-		 * @param array<string,mixed> $row  The pending signup that was verified.
+		 * @param array<string,mixed> $row  The pending signup that was verified;
+		 *                                  `extras` holds the form's extra fields.
 		 */
 		do_action( 'riviantrackr_passkeys_signup_verified', $user, $row );
 
