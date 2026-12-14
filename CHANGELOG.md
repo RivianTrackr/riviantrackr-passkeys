@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-14
+
+### Added
+
+- **Notifications tab in My account**, in the Account group after Security. An Email card lists one switch per email a member can get, each saving as it changes (REST `POST account/notifications` with `id` and `on`). Other plugins add theirs through the `riviantrackr_passkeys_notifications` filter (`id`, `label`, `desc`, `on`, `set` callable, optional `error` and `order`); RivianTrackr Newsletter 0.6.1 adds RivianTrackr Weekly and RivianTrackr Requests 1.2.1 adds Owner requests. An "On this device" card holds the News alerts button, which the site's rt-color-modes script fills in and hides where web push can't work. A closing line says sign-in, reset and email-change mails always send.
+- **Comment replies switch.** On by default. Off leaves "Email me when someone replies" unticked on the member's new comments and stops reply emails on comments they already left (user meta `riviantrackr_passkeys_reply_emails`). Stopping reply emails from an email's link turns the switch off too.
+- `Notifications::manage_line()` prints "… are on/off. Manage emails" for a feature tab; the Comments tab uses it.
+
 ## [1.15.2] - 2026-12-14
 
 ### Fixed

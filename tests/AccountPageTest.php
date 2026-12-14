@@ -24,10 +24,10 @@ final class AccountPageTest extends TestCase {
 	}
 
 	public function test_default_tabs_depend_on_what_the_tire_guide_offers(): void {
-		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'favorites', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( true, true ) );
-		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
-		$this->assertSame( [ 'overview', 'garage', 'checklists', 'favorites', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( false, true ) );
-		$this->assertSame( [ 'overview', 'garage', 'checklists', 'comments', 'profile', 'security', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'favorites', 'comments', 'profile', 'security', 'notifications', 'data' ], AccountPage::default_tab_ids( true, true ) );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'reviews', 'comments', 'profile', 'security', 'notifications', 'data' ], AccountPage::default_tab_ids( true, false ), 'an older tire guide without favourites' );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'favorites', 'comments', 'profile', 'security', 'notifications', 'data' ], AccountPage::default_tab_ids( false, true ) );
+		$this->assertSame( [ 'overview', 'garage', 'checklists', 'comments', 'profile', 'security', 'notifications', 'data' ], AccountPage::default_tab_ids( false, false ), 'the garage does not need the tire guide' );
 	}
 
 	public function test_tabs_fall_into_sidebar_groups(): void {
@@ -87,7 +87,7 @@ final class AccountPageTest extends TestCase {
 		};
 
 		$tabs = $this->page->tabs( false, false );
-		$this->assertSame( [ 'overview', 'orders', 'garage', 'checklists', 'profile', 'security', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
+		$this->assertSame( [ 'overview', 'orders', 'garage', 'checklists', 'profile', 'security', 'notifications', 'data' ], array_keys( $tabs ), 'id is slugified, comments removed, orders inserted' );
 		$this->assertSame( '', $tabs['orders']['icon'] );
 		$this->assertSame( '<p>orders</p>', call_user_func( $tabs['orders']['render'] ) );
 	}
