@@ -46,6 +46,14 @@ final class Installer {
 		return (string) get_option( self::DB_VERSION_OPTION, '' ) === RTPK_DB_VERSION;
 	}
 
+	/**
+	 * Whether the tables are at least at DB version $version (a column the
+	 * front end wants may not exist until maybe_upgrade() has run).
+	 */
+	public static function has_version( int $version ): bool {
+		return (int) get_option( self::DB_VERSION_OPTION, '0' ) >= $version;
+	}
+
 	public static function maybe_upgrade(): void {
 		self::schedule_purge();
 		if ( self::is_current() ) {
@@ -102,6 +110,7 @@ final class Installer {
 			display_name varchar(100) NOT NULL DEFAULT '',
 			ip_hash char(64) NOT NULL DEFAULT '',
 			redirect_to varchar(2000) NOT NULL DEFAULT '',
+			extras varchar(1500) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,
 			expires_at datetime NOT NULL,
 			PRIMARY KEY  (id),

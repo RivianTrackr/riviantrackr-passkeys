@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-14
+
+### Added
+
+- **Extra fields on the join form.** The `riviantrackr_passkeys_signup_fields` action prints inside `[riviantrackr_signup]`, after Name. Inputs marked `data-rtpk-extra` are sent with the request (a checkbox only when ticked), kept with the pending signup, and handed to `riviantrackr_passkeys_signup_verified` as `$row['extras']` once the address is confirmed. At most ten keys of `[a-z0-9_]`, short plain-text values. `.rtpk-signup__check` styles a checkbox row in both modes. RivianTrackr Newsletter 0.5.0 uses it for an unticked "Send me RivianTrackr Weekly" box.
+- **`riviantrackr_passkeys_setup_after` action** at the end of the passkey setup card (page and wp-login.php screen), the first screen a new member sees.
+
+### Changed
+
+- Pending signups table gets an `extras` column (DB version 4). Until the upgrade runs on the next admin page load, signups go ahead without extras.
+
 ## [1.14.2] - 2026-12-14
 
 ### Fixed
