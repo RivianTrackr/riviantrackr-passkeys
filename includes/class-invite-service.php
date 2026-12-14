@@ -146,16 +146,16 @@ final class InviteService {
 		$theme = '' !== $theme ? $theme : (string) $this->get( 'theme' );
 		if ( 'light' === $theme ) {
 			return [
-				'bg'        => '#f5f5f7',
+				'bg'        => '#f6f5f2',
 				'card'      => '#ffffff',
-				'border'    => '#d2d2d7',
-				'heading'   => '#1d1d1f',
-				'text'      => '#1d1d1f',
-				'secondary' => '#6e6e73',
-				'muted'     => '#86868b',
+				'border'    => '#e3e0d9',
+				'heading'   => '#121316',
+				'text'      => '#1a1c20',
+				'secondary' => '#53565c',
+				'muted'     => '#686b71',
 				'accent'    => '#fba919',
 				'on_accent' => '#15130e',
-				'link'      => '#0071e3',
+				'link'      => '#8a5800',
 			];
 		}
 		return [

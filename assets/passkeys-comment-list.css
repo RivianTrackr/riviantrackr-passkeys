@@ -448,11 +448,15 @@ html[data-rt-theme="light"] .rtpk-comments {
 }
 
 #comments.rtpk-comments .rtpk-c__date {
-	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	font-family: ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 	font-size: 12px;
 	line-height: 1.4;
 	color: var(--rtpk-c-muted);
 	text-decoration: none;
+	/* 40px tap area without moving the line. */
+	display: inline-block;
+	padding: 12px 4px;
+	margin: -12px -4px;
 }
 
 #comments.rtpk-comments .rtpk-c__date:hover {

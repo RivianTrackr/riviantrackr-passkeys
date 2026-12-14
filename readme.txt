@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.17.1
+Stable tag: 1.17.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,9 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.17.2 =
+* Design pass to match the rest of the site: the sign-in page shows its title and one gold button, My account leads with your name like the other page headers, neutral selected tabs, plain overview icons, notices in the same soft gold box as article updates, and the settings screens in the gold admin look.
 
 = 1.17.1 =
 * The garage offers the R2 from the 2027 model year, its first.

@@ -20,7 +20,7 @@ body.rtpk-setup-page #login {
 	font-size: 22px;
 	font-weight: 700;
 	line-height: 1.25;
-	color: #1d1d1f;
+	color: #1a1c20;
 }
 
 .rtpk-setup__lede {
@@ -138,7 +138,7 @@ body.rtpk-setup-page #login {
 }
 
 .rtpk-setup__skip a:hover {
-	color: #1d1d1f;
+	color: #1a1c20;
 }
 
 @media (max-width: 600px) {

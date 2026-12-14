@@ -383,7 +383,8 @@ final class AccountPage {
 				. '</div></div>';
 		}
 
-		return $heading . $this->render( wp_get_current_user(), $light );
+		// Signed in, the member's name is the page's h1.
+		return $this->render( wp_get_current_user(), $light );
 	}
 
 	/**
@@ -406,8 +407,8 @@ final class AccountPage {
 				<div class="rtpk-account__identity">
 					<?php echo get_avatar( $user->ID, 56, '', $name, [ 'class' => 'rtpk-account__avatar' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() escapes. ?>
 					<div>
-						<p class="rtpk-account__eyebrow"><?php esc_html_e( 'My account', 'riviantrackr-passkeys' ); ?></p>
-						<h2 class="rtpk-account__name"><?php echo esc_html( $name ); ?></h2>
+						<h1 class="rtpk-account__name"><?php echo esc_html( $name ); ?></h1>
+						<p class="rtpk-account__lede"><?php esc_html_e( 'Your Rivians, activity and settings.', 'riviantrackr-passkeys' ); ?></p>
 					</div>
 				</div>
 				<a class="rtpk-btn rtpk-btn--ghost rtpk-account__signout" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
