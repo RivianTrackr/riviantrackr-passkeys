@@ -116,6 +116,7 @@ final class SignupPage {
 		}
 		$extras          = $request->get_param( 'extras' );
 		$input['extras'] = SignupService::sanitize_extras( is_array( $extras ) ? $extras : [] );
+
 		$result = $this->signup->handle_request( $input, Helpers::client_ip() );
 		if ( is_wp_error( $result ) ) {
 			return $result;
