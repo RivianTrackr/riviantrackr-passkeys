@@ -67,6 +67,10 @@ final class SignupPage {
 						'type'     => 'string',
 						'required' => false,
 					],
+					'extras'      => [
+						'type'     => 'object',
+						'required' => false,
+					],
 				],
 			]
 		);
@@ -110,6 +114,9 @@ final class SignupPage {
 		foreach ( [ 'email', 'name', 'website', 'ts', 'sig', 'turnstile', 'redirect_to' ] as $key ) {
 			$input[ $key ] = (string) ( $request->get_param( $key ) ?? '' );
 		}
+		$extras          = $request->get_param( 'extras' );
+		$input['extras'] = SignupService::sanitize_extras( is_array( $extras ) ? $extras : [] );
+
 		$result = $this->signup->handle_request( $input, Helpers::client_ip() );
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -300,6 +307,20 @@ final class SignupPage {
 					<label for="<?php echo esc_attr( $id ); ?>-website"><?php esc_html_e( 'Website', 'riviantrackr-passkeys' ); ?></label>
 					<input type="text" id="<?php echo esc_attr( $id ); ?>-website" name="website" tabindex="-1" autocomplete="off" value="">
 				</div>
+				<?php
+				/**
+				 * Extra fields inside the signup form, after Name. An input
+				 * marked data-rtpk-extra is sent along (a checkbox only when
+				 * ticked) and comes back in the pending row's `extras` on the
+				 * riviantrackr_passkeys_signup_verified action, once the address
+				 * is confirmed. Use .rtpk-signup__check for a checkbox row.
+				 *
+				 * @param string $id    Prefix for unique element ids.
+				 * @param bool   $light Light theme.
+				 */
+				do_action( 'riviantrackr_passkeys_signup_fields', $id, $light );
+				?>
+
 				<input type="hidden" name="ts" value="<?php echo (int) $token['ts']; ?>">
 				<input type="hidden" name="sig" value="<?php echo esc_attr( $token['sig'] ); ?>">
 

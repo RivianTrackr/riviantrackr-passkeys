@@ -191,3 +191,20 @@ test('a redirect_to pointing at another site is dropped', async () => {
 	await flush();
 	assert.equal(posts(fetch)[0].body.redirect_to, '');
 });
+
+test('fields marked data-rtpk-extra are sent as extras, checkboxes only when ticked', async () => {
+	const withExtra = markup().replace('<button type="submit"', '<label><input type="checkbox" name="rtnl_optin" value="1" data-rtpk-extra> Weekly</label><button type="submit"');
+	const fetch = mockFetch({ 'POST signup/request': { message: 'ok' } });
+	const { document } = page(withExtra, ['passkeys-signup'], { fetch, globals: { rtpkSignup: { restUrl: REST, i18n } } });
+	document.querySelector('[name="email"]').value = 'jose@example.com';
+	submit(document);
+	await flush();
+	assert.equal(posts(fetch)[0].body.extras, undefined, 'unticked: nothing sent');
+
+	document.querySelector('[data-rtpk-signup-again]').click();
+	document.querySelector('[name="email"]').value = 'jose@example.com';
+	document.querySelector('[name="rtnl_optin"]').checked = true;
+	submit(document);
+	await flush();
+	assert.deepEqual(posts(fetch)[1].body.extras, { rtnl_optin: '1' });
+});

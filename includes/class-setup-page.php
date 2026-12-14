@@ -276,6 +276,16 @@ final class SetupPage {
 			<p class="rtpk-setup-page__skip" data-rtpk-skip <?php echo $count > 0 ? 'hidden' : ''; ?>>
 				<a href="<?php echo esc_url( $continue_to ); ?>"><?php esc_html_e( 'Skip for now', 'riviantrackr-passkeys' ); ?></a>
 			</p>
+			<?php
+			/**
+			 * After the passkey setup card's own content: the first screen a
+			 * new member sees after confirming their signup.
+			 *
+			 * @param \WP_User $user  The signed-in member.
+			 * @param bool     $light Light theme.
+			 */
+			do_action( 'riviantrackr_passkeys_setup_after', $user, $light );
+			?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
@@ -364,6 +374,16 @@ final class SetupPage {
 			<p class="rtpk-setup__skip" data-rtpk-skip <?php echo $count > 0 ? 'hidden' : ''; ?>>
 				<a href="<?php echo esc_url( $continue_to ); ?>"><?php esc_html_e( 'Skip for now', 'riviantrackr-passkeys' ); ?></a>
 			</p>
+			<?php
+			/**
+			 * After the passkey setup card's own content: the first screen a
+			 * new member sees after confirming their signup.
+			 *
+			 * @param \WP_User $user  The signed-in member.
+			 * @param bool     $light Light theme.
+			 */
+			do_action( 'riviantrackr_passkeys_setup_after', $user, true );
+			?>
 		</div>
 		<?php
 		login_footer();
