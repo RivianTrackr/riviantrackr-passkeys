@@ -79,7 +79,7 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 			$member,
 			Garage::META,
 			[
-				'vehicles' => [ [ 'id' => 'v1', 'model' => 'r2', 'year' => 2026 ], [ 'id' => 'v2', 'model' => 'r1s', 'year' => 2025 ] ],
+				'vehicles' => [ [ 'id' => 'v1', 'model' => 'r2', 'year' => 2027 ], [ 'id' => 'v2', 'model' => 'r1s', 'year' => 2025 ] ],
 				'default'  => 'v1',
 			]
 		);

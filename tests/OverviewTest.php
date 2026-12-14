@@ -21,12 +21,12 @@ final class OverviewTest extends TestCase {
 		$row = Overview::vehicle_row(
 			[
 				'nickname'         => '',
-				'label'            => '2026 R2',
+				'label'            => '2027 R2',
 				'generation_label' => 'Gen 1',
 				'wheels'           => [ [ 'name' => 'Aftermarket', 'custom_name' => 'Method 703', 'size' => '' ], [ 'name' => '20" All-Terrain', 'size' => '' ] ],
 			]
 		);
-		$this->assertSame( '2026 R2', $row['title'], 'no nickname: year and model' );
+		$this->assertSame( '2027 R2', $row['title'], 'no nickname: year and model' );
 		$this->assertSame( 'Gen 1 · Method 703 and 1 more set', $row['meta'], 'custom name wins, extra sets counted' );
 		$this->assertFalse( $row['is_default'] );
 	}
