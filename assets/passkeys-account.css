@@ -24,7 +24,6 @@
 	--rtpk-radius-card: 12px;
 	--rtpk-radius: 8px;
 	--rtpk-radius-badge: 6px;
-	max-width: 1040px;
 	border: 1px solid var(--rtpk-border);
 	border-radius: var(--rtpk-radius-card);
 	background: var(--rtpk-bg);
