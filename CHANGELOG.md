@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-14
+
+### Fixed
+
+- The join page is kept out of Cloudflare APO like the sign-in page. A cached copy older than 12 hours carried a stale form token, so every signup failed with "This page has expired" and reloading served the same copy.
+
 ## [1.14.1] - 2026-12-12
 
 ### Fixed
