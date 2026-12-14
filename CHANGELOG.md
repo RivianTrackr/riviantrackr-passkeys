@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-14
+
+### Fixed
+
+- **Blank passkey setup page.** The page chosen under Settings → Passkeys → Pages → Passkey setup now shows the setup card even when its content doesn't hold `[riviantrackr_passkey_setup]`. On riviantrackr.com that page was empty, so new members landed on a blank screen after confirming their email. `SetupPageIntegrationTest` covers the empty page, signed-out visitors, a page that has the shortcode (one card), other pages and no setup page.
+
 ## [1.15.1] - 2026-12-14
 
 ### Fixed
