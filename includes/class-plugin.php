@@ -35,6 +35,7 @@ final class Plugin {
 	private LoginBranding $branding;
 	private AccountPage $account;
 	private AccountRest $account_rest;
+	private Notifications $notifications;
 	private AccountRedirect $account_redirect;
 	private BrandedEmails $emails;
 	private Avatars $avatars;
@@ -70,7 +71,8 @@ final class Plugin {
 		$this->router           = new LoginRouter( $this->settings );
 		$this->reset_page       = new PasswordResetPage( $this->settings, $this->limiter );
 		$this->branding         = new LoginBranding( $this->settings, $this->invites );
-		$this->account          = new AccountPage( $this->settings, $this->store, $this->profile );
+		$this->notifications    = new Notifications( $this->settings );
+		$this->account          = new AccountPage( $this->settings, $this->store, $this->profile, $this->notifications );
 		$this->account_rest     = new AccountRest( $this->limiter, $this->settings );
 		$this->account_redirect = new AccountRedirect( $this->settings );
 		$this->emails           = new BrandedEmails( $this->invites );
@@ -105,6 +107,7 @@ final class Plugin {
 		$this->reset_page->register_hooks();
 		$this->branding->register_hooks();
 		$this->account->register_hooks();
+		$this->notifications->register_hooks();
 		$this->account_redirect->register_hooks();
 		$this->emails->register_hooks();
 		$this->avatars->register_hooks();

@@ -26,7 +26,8 @@ final class AccountPage {
 	public function __construct(
 		private Settings $settings,
 		private CredentialStore $store,
-		private ProfileManager $manager
+		private ProfileManager $manager,
+		private ?Notifications $notifications = null
 	) {}
 
 	/** Query arg carrying the outcome of an email-change confirmation. */
@@ -103,7 +104,7 @@ final class AccountPage {
 		if ( $favorites ) {
 			$ids[] = 'favorites';
 		}
-		return array_merge( $ids, [ 'comments', 'profile', 'security', 'data' ] );
+		return array_merge( $ids, [ 'comments', 'profile', 'security', 'notifications', 'data' ] );
 	}
 
 	/**
@@ -130,16 +131,17 @@ final class AccountPage {
 	 */
 	public static function default_groups(): array {
 		return [
-			'overview'   => '',
-			'garage'     => 'rivian',
-			'checklists' => 'rivian',
-			'reviews'    => 'tires',
-			'favorites'  => 'tires',
-			'comments'   => 'site',
-			'newsletter' => 'site',
-			'profile'    => 'account',
-			'security'   => 'account',
-			'data'       => 'account',
+			'overview'      => '',
+			'garage'        => 'rivian',
+			'checklists'    => 'rivian',
+			'reviews'       => 'tires',
+			'favorites'     => 'tires',
+			'comments'      => 'site',
+			'newsletter'    => 'site',
+			'profile'       => 'account',
+			'security'      => 'account',
+			'notifications' => 'account',
+			'data'          => 'account',
 		];
 	}
 
@@ -222,26 +224,28 @@ final class AccountPage {
 		$reviews   = $reviews ?? TireGuide::supports_reviews();
 		$favorites = $favorites ?? TireGuide::supports_favorites();
 		$labels    = [
-			'overview'   => __( 'Overview', 'riviantrackr-passkeys' ),
-			'profile'    => __( 'Profile', 'riviantrackr-passkeys' ),
-			'garage'     => __( 'Garage', 'riviantrackr-passkeys' ),
-			'checklists' => __( 'Checklists', 'riviantrackr-passkeys' ),
-			'security'   => __( 'Security', 'riviantrackr-passkeys' ),
-			'reviews'    => __( 'Reviews', 'riviantrackr-passkeys' ),
-			'favorites'  => __( 'Saved tires', 'riviantrackr-passkeys' ),
-			'comments'   => __( 'Comments', 'riviantrackr-passkeys' ),
-			'data'       => __( 'Your data', 'riviantrackr-passkeys' ),
+			'overview'      => __( 'Overview', 'riviantrackr-passkeys' ),
+			'profile'       => __( 'Profile', 'riviantrackr-passkeys' ),
+			'garage'        => __( 'Garage', 'riviantrackr-passkeys' ),
+			'checklists'    => __( 'Checklists', 'riviantrackr-passkeys' ),
+			'security'      => __( 'Security', 'riviantrackr-passkeys' ),
+			'reviews'       => __( 'Reviews', 'riviantrackr-passkeys' ),
+			'favorites'     => __( 'Saved tires', 'riviantrackr-passkeys' ),
+			'comments'      => __( 'Comments', 'riviantrackr-passkeys' ),
+			'notifications' => __( 'Notifications', 'riviantrackr-passkeys' ),
+			'data'          => __( 'Your data', 'riviantrackr-passkeys' ),
 		];
 		$icons     = [
-			'overview'   => 'home',
-			'profile'    => 'user',
-			'garage'     => 'car',
-			'checklists' => 'check',
-			'security'   => 'shield',
-			'reviews'    => 'star',
-			'favorites'  => 'heart',
-			'comments'   => 'comment',
-			'data'       => 'folder',
+			'overview'      => 'home',
+			'profile'       => 'user',
+			'garage'        => 'car',
+			'checklists'    => 'check',
+			'security'      => 'shield',
+			'reviews'       => 'star',
+			'favorites'     => 'heart',
+			'comments'      => 'comment',
+			'notifications' => 'bell',
+			'data'          => 'folder',
 		];
 
 		$tabs = [];
@@ -1200,8 +1204,21 @@ final class AccountPage {
 		<?php if ( empty( $comments ) ) : ?>
 			<p class="rtpk-account__empty"><?php esc_html_e( 'You have not commented yet.', 'riviantrackr-passkeys' ); ?></p>
 		<?php endif; ?>
+		<?php if ( $this->settings->uses_comment_layout() ) : ?>
+			<?php echo Notifications::manage_line( __( 'Reply emails', 'riviantrackr-passkeys' ), Notifications::replies_on( $user->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+		<?php endif; ?>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Every email and alert the site can send, one switch each.
+	 *
+	 * @param \WP_User            $user    The member.
+	 * @param array<string,mixed> $context Unused.
+	 */
+	public function render_notifications( \WP_User $user, array $context ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Tab renderer signature.
+		return ( $this->notifications ?? new Notifications( $this->settings ) )->render( $user );
 	}
 
 	// ---- checklists ------------------------------------------------------
@@ -1407,6 +1424,7 @@ final class AccountPage {
 			'car'     => '<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M3.5 16.5h17"/><path d="M5 12h14"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>',
 			'check'   => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
 			'tire'    => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>',
+			'bell'    => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
 			'dot'     => '<circle cx="12" cy="12" r="3" fill="currentColor"/>',
 		];
 		$path  = $paths[ $name ] ?? $paths['dot'];
