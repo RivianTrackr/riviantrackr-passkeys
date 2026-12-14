@@ -82,16 +82,22 @@ final class CommentThreadsTest extends TestCase {
 		$this->assertSame( 'Oct 19', CommentThreads::short_date( strtotime( '2026-10-19 01:55:00 UTC' ), $now, 'not/a-zone' ), 'bad zone falls back to UTC' );
 	}
 
-	public function test_owner_badge_comes_from_the_default_vehicle(): void {
-		$models = [ 'r2' => [ 'label' => 'R2' ], 'r1t' => [ 'label' => 'R1T' ] ];
+	public function test_owner_badges_name_every_model_default_first(): void {
+		$models = [ 'r2' => [ 'label' => 'R2' ], 'r1t' => [ 'label' => 'R1T' ], 'r1s' => [ 'label' => 'R1S' ] ];
 		$garage = [
-			'vehicles' => [ [ 'id' => 'a', 'model' => 'r1t' ], [ 'id' => 'b', 'model' => 'r2' ] ],
+			'vehicles' => [ [ 'id' => 'a', 'model' => 'r1t' ], [ 'id' => 'b', 'model' => 'r2' ], [ 'id' => 'c', 'model' => 'r1t' ], [ 'id' => 'd', 'model' => 'r1s' ] ],
 			'default'  => 'b',
 		];
-		$this->assertSame( 'R2 owner', CommentThreads::owner_badge( $garage, $models, false ) );
-		$this->assertSame( '', CommentThreads::owner_badge( $garage, $models, true ), 'hidden by the member' );
-		$this->assertSame( '', CommentThreads::owner_badge( [ 'vehicles' => [], 'default' => '' ], $models, false ), 'empty garage' );
-		$this->assertSame( '', CommentThreads::owner_badge( [ 'vehicles' => [ [ 'id' => 'a', 'model' => 'gone' ] ], 'default' => 'a' ], $models, false ), 'unknown model' );
+		$this->assertSame( [ 'R2 owner', 'R1T owner', 'R1S owner' ], CommentThreads::owner_badges( $garage, $models ), 'default first, each model once' );
+		$this->assertSame( [], CommentThreads::owner_badges( [ 'vehicles' => [], 'default' => '' ], $models ), 'empty garage' );
+		$this->assertSame( [], CommentThreads::owner_badges( [ 'vehicles' => [ [ 'id' => 'a', 'model' => 'gone' ] ], 'default' => 'a' ], $models ), 'unknown model' );
+	}
+
+	public function test_role_tag(): void {
+		$this->assertSame( 'Author', CommentThreads::role_tag( true, true ) );
+		$this->assertSame( 'Author', CommentThreads::role_tag( true, false ) );
+		$this->assertSame( 'Admin', CommentThreads::role_tag( false, true ) );
+		$this->assertSame( '', CommentThreads::role_tag( false, false ) );
 	}
 
 	public function test_should_notify(): void {

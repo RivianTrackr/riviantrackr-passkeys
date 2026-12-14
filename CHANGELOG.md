@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-14
+
+### Added
+
+- **A new Overview tab.** It shows an "Add a passkey" prompt (only until the member has one), a "Your Rivians" card with every garage vehicle and each checklist's progress, the count tiles and a "Recent activity" list of the newest five comments, reviews and saved tires. The name card and the list of links that repeated the sidebar are gone.
+- Filters `riviantrackr_passkeys_overview_stats` (tab, value, label, icon, order) and `riviantrackr_passkeys_overview_activity` (verb, title, url, meta, time), so other plugins can add tiles and activity. The Owner requests plugin adds request votes.
+
+### Changed
+
+- **Owner tags name every vehicle.** A member with an R1S and an R2 gets "R1S owner" and "R2 owner" next to their name, default vehicle first, each model once. The post author gets "Author" and a site admin "Admin" before their vehicle tags. No vehicle, no tag.
+- The comment form's "Show “R2 owner” next to my name" checkbox is removed, and tags always show. The old setting is ignored.
+
 ## [1.16.1] - 2026-12-14
 
 ### Changed

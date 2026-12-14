@@ -130,27 +130,47 @@ final class CommentThreads {
 	}
 
 	/**
-	 * The owner tag for a member's garage: "R2 owner" from the default
-	 * vehicle, '' when there is none or the member hid it. Pure.
+	 * The owner tags for a member's garage, one per model they own: "R1S
+	 * owner", "R2 owner". The default vehicle's model comes first, the rest
+	 * in the order they were added, each model once. Empty when the garage is
+	 * empty. Pure.
 	 *
 	 * @param array{vehicles:array<int,array<string,mixed>>,default:string} $garage Garage::stored().
 	 * @param array<string,array<string,mixed>>                             $models Vehicles::models().
-	 * @param bool                                                          $hidden The member turned the tag off.
+	 * @return string[]
 	 */
-	public static function owner_badge( array $garage, array $models, bool $hidden ): string {
-		if ( $hidden ) {
-			return '';
-		}
-		foreach ( (array) ( $garage['vehicles'] ?? [] ) as $vehicle ) {
-			if ( (string) ( $vehicle['id'] ?? '' ) !== (string) ( $garage['default'] ?? '' ) ) {
-				continue;
-			}
+	public static function owner_badges( array $garage, array $models ): array {
+		$vehicles = array_values( (array) ( $garage['vehicles'] ?? [] ) );
+		$default  = (string) ( $garage['default'] ?? '' );
+		usort(
+			$vehicles,
+			static fn( $a, $b ): int => (int) ( (string) ( $b['id'] ?? '' ) === $default ) <=> (int) ( (string) ( $a['id'] ?? '' ) === $default )
+		);
+		$out = [];
+		foreach ( $vehicles as $vehicle ) {
 			$slug  = (string) ( $vehicle['model'] ?? '' );
 			$label = isset( $models[ $slug ]['label'] ) ? (string) $models[ $slug ]['label'] : '';
+			if ( '' === $label ) {
+				continue;
+			}
 			/* translators: %s: vehicle model, like R2 */
-			return '' !== $label ? sprintf( __( '%s owner', 'riviantrackr-passkeys' ), $label ) : '';
+			$tag = sprintf( __( '%s owner', 'riviantrackr-passkeys' ), $label );
+			if ( ! in_array( $tag, $out, true ) ) {
+				$out[] = $tag;
+			}
 		}
-		return '';
+		return $out;
+	}
+
+	/**
+	 * The role tag before a commenter's owner tags: "Author" for the post's
+	 * author, "Admin" for a site admin, '' for everyone else. Pure.
+	 */
+	public static function role_tag( bool $is_post_author, bool $is_admin ): string {
+		if ( $is_post_author ) {
+			return __( 'Author', 'riviantrackr-passkeys' );
+		}
+		return $is_admin ? __( 'Admin', 'riviantrackr-passkeys' ) : '';
 	}
 
 	/**

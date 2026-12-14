@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   unfolds. Without the script nothing is folded.
  * - One level of replies. A reply to a reply says who it answers.
  * - Avatars are the member's uploaded photo or plain initials, no Gravatar.
- * - "Author" on the post author's comments, "R2 owner" from a member's
+ * - "Author" on the post author's comments (or "Admin" for a site admin), then "R2 owner" for every model in a member's
  *   garage (members can hide it from the form).
  * - "Email me when someone replies": each approved reply emails the person
  *   it answers once, with a link to stop reply emails for that address.
@@ -38,6 +38,7 @@ final class Comments {
 	public const NOTIFIED_META = 'rtpk_notified';
 
 	/** User meta: '0' when the member hid their owner tag. */
+	/** Former "show my owner tag" choice; tags always show now. Removed on uninstall. */
 	public const BADGE_META = 'riviantrackr_passkeys_comment_badge';
 
 	/** The wp-login.php action that stops reply emails. */
@@ -238,8 +239,9 @@ final class Comments {
 		$time    = (int) strtotime( $c->comment_date_gmt . ' UTC' );
 		$author  = $uid > 0 && (int) $post->post_author === $uid;
 		$none    = [
-			'badge' => '',
-			'photo' => '',
+			'badges' => [],
+			'admin'  => false,
+			'photo'  => '',
 		];
 		$member  = $uid > 0 ? ( $this->members[ $uid ] ?? $none ) : $none;
 		$pending = '0' === (string) $c->comment_approved;
@@ -255,10 +257,12 @@ final class Comments {
 		}
 		echo '<div class="rtpk-c__main"><div class="rtpk-c__meta">';
 		echo '<span class="rtpk-c__name">' . esc_html( $name ) . '</span>';
-		if ( $author ) {
-			echo '<span class="rtpk-c__tag is-author">' . esc_html__( 'Author', 'riviantrackr-passkeys' ) . '</span>';
-		} elseif ( '' !== $member['badge'] ) {
-			echo '<span class="rtpk-c__tag">' . esc_html( $member['badge'] ) . '</span>';
+		$role = CommentThreads::role_tag( $author, $member['admin'] );
+		if ( '' !== $role ) {
+			echo '<span class="rtpk-c__tag is-author">' . esc_html( $role ) . '</span>';
+		}
+		foreach ( $member['badges'] as $badge ) {
+			echo '<span class="rtpk-c__tag">' . esc_html( $badge ) . '</span>';
 		}
 		echo '<a class="rtpk-c__date" href="' . esc_url( '#comment-' . $id ) . '"><time datetime="' . esc_attr( gmdate( 'c', $time ) ) . '" title="' . esc_attr( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), $time ) ) . '">'
 			. esc_html( CommentThreads::short_date( $time, time(), wp_timezone_string() ) ) . '</time></a>';
@@ -312,10 +316,10 @@ final class Comments {
 		cache_users( $ids );
 		$models = Vehicles::models();
 		foreach ( $ids as $uid ) {
-			$hidden                = '0' === (string) get_user_meta( $uid, self::BADGE_META, true );
 			$this->members[ $uid ] = [
-				'badge' => CommentThreads::owner_badge( Garage::stored( $uid ), $models, $hidden ),
-				'photo' => Avatars::url( $uid ),
+				'badges' => CommentThreads::owner_badges( Garage::stored( $uid ), $models ),
+				'admin'  => user_can( $uid, 'manage_options' ),
+				'photo'  => Avatars::url( $uid ),
 			];
 		}
 	}
@@ -344,13 +348,6 @@ final class Comments {
 
 		$as = '';
 		if ( $signed_in ) {
-			$badge = CommentThreads::owner_badge( Garage::stored( $user->ID ), Vehicles::models(), false );
-			if ( '' !== $badge ) {
-				$on     = '0' !== (string) get_user_meta( $user->ID, self::BADGE_META, true );
-				$extra .= '<p class="rtpk-c-form__check comment-form-rtpk-badge"><input type="hidden" name="rtpk_badge_field" value="1"><label><input type="checkbox" name="rtpk_badge" value="1"' . ( $on ? ' checked' : '' ) . '> '
-					/* translators: %s: owner tag, like "R2 owner" */
-					. esc_html( sprintf( __( 'Show “%s” next to my name', 'riviantrackr-passkeys' ), $badge ) ) . '</label></p>';
-			}
 			$photo  = Avatars::url( $user->ID );
 			$name   = '' !== $user->display_name ? $user->display_name : $user->user_login;
 			$avatar = '' !== $photo
@@ -430,10 +427,6 @@ final class Comments {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The comment form has no nonce for visitors; these only set the visitor's own preferences.
 		if ( ! empty( $_POST['rtpk_notify'] ) ) {
 			add_comment_meta( $comment_id, self::NOTIFY_META, 1, true );
-		}
-		$user_id = get_current_user_id();
-		if ( $user_id > 0 && ! empty( $_POST['rtpk_badge_field'] ) ) {
-			update_user_meta( $user_id, self::BADGE_META, empty( $_POST['rtpk_badge'] ) ? '0' : '1' );
 		}
 		// phpcs:enable
 		if ( 1 === (int) $approved ) {
