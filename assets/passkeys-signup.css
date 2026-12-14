@@ -175,6 +175,7 @@ html[data-rt-theme="light"] .rtpk-signup {
 	gap: 10px;
 	margin: 4px 0 16px;
 	font-size: 14px;
+	font-weight: 500;
 	line-height: 1.45;
 	color: var(--rtpk-text);
 	cursor: pointer;
@@ -190,14 +191,14 @@ html[data-rt-theme="light"] .rtpk-signup {
 	padding: 0;
 	border: 1px solid var(--rtpk-border-hover);
 	border-radius: 4px;
-	background: var(--rtpk-bg-input);
+	background: transparent;
 	-webkit-appearance: none;
 	appearance: none;
 	cursor: pointer;
 	transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.rtpk-signup__check input[type="checkbox"]:hover {
+.rtpk-signup__check:hover input[type="checkbox"]:not(:checked) {
 	border-color: color-mix(in srgb, var(--rtpk-accent) 55%, var(--rtpk-border-hover));
 }
 
@@ -234,6 +235,8 @@ html[data-rt-theme="light"] .rtpk-signup {
 	display: block;
 	margin-top: 2px;
 	font-size: 13px;
+	font-weight: 400;
+	text-wrap: pretty;
 	color: var(--rtpk-text-muted);
 }
 
