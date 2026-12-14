@@ -4,7 +4,7 @@ Tags: passkeys, webauthn, fido2, passwordless, login, security
 Requires at least: 6.4
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.16.1
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ Yes. A passkey sign-in where the device confirmed it was you (Face ID, Touch ID,
 Yes. Set the relying party ID to the parent domain and list each subdomain origin under "Additional allowed origins". Existing passkeys must be re-registered after changing the RP ID.
 
 == Changelog ==
+
+= 1.17.0 =
+* New Overview tab on My account: an add-a-passkey prompt until you have one, your Rivians and checklist progress, counts that other plugins can add to, and your recent activity.
+* Comments show an owner tag for every model in a member's garage, after Author or Admin. The show-my-tag checkbox is gone.
 
 = 1.16.1 =
 * My account uses the page's full content width, like the other pages, instead of a 1040px box.

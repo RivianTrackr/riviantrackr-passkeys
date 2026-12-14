@@ -504,95 +504,40 @@ final class AccountPage {
 	 * @param array<string,mixed> $context light, account_url, tabs.
 	 */
 	public function render_overview( \WP_User $user, array $context ): string {
-		$tabs      = (array) ( $context['tabs'] ?? [] );
-		$reviews   = in_array( 'reviews', $tabs, true );
-		$favorites = in_array( 'favorites', $tabs, true );
-		$garage    = in_array( 'garage', $tabs, true );
-		$vehicles  = $garage ? count( Garage::stored( $user->ID )['vehicles'] ) : 0;
-		$name      = '' !== $user->display_name ? $user->display_name : $user->user_login;
-		$since     = $user->user_registered ? date_i18n( (string) get_option( 'date_format' ), strtotime( (string) $user->user_registered ) ) : '';
-		$comments  = (int) get_comments(
-			[
-				'user_id' => $user->ID,
-				'status'  => 'approve',
-				'count'   => true,
-			]
-		);
-
-		$stats = [
-			[
-				'tab'   => 'security',
-				'icon'  => 'shield',
-				'value' => $this->store->count_for_user( $user->ID ),
-				'label' => __( 'Passkeys', 'riviantrackr-passkeys' ),
-			],
-		];
-		if ( $garage ) {
-			$stats[] = [
-				'tab'   => 'garage',
-				'icon'  => 'car',
-				'value' => $vehicles,
-				'label' => _n( 'Vehicle', 'Vehicles', $vehicles, 'riviantrackr-passkeys' ),
-			];
-		}
-		if ( $reviews ) {
-			$stats[] = [
-				'tab'   => 'reviews',
-				'icon'  => 'star',
-				'value' => TireGuide::review_count( $user->ID ),
-				'label' => __( 'Reviews', 'riviantrackr-passkeys' ),
-			];
-		}
-		if ( $favorites ) {
-			$stats[] = [
-				'tab'   => 'favorites',
-				'icon'  => 'heart',
-				'value' => TireGuide::favorite_count( $user->ID ),
-				'label' => __( 'Saved tires', 'riviantrackr-passkeys' ),
-			];
-		}
-		$stats[] = [
-			'tab'   => 'comments',
-			'icon'  => 'comment',
-			'value' => $comments,
-			'label' => __( 'Comments', 'riviantrackr-passkeys' ),
-		];
-
-		$links = [
-			'profile'  => [ __( 'Edit your profile', 'riviantrackr-passkeys' ), __( 'Name, email, website and bio.', 'riviantrackr-passkeys' ) ],
-			'garage'   => [ __( 'Your garage', 'riviantrackr-passkeys' ), __( 'The Rivians you drive and the wheels they wear.', 'riviantrackr-passkeys' ) ],
-			'security' => [ __( 'Passkeys and password', 'riviantrackr-passkeys' ), __( 'Add a passkey, change your password, sign out other devices.', 'riviantrackr-passkeys' ) ],
-		];
-		if ( $reviews ) {
-			$links['reviews'] = [ __( 'Your tire reviews', 'riviantrackr-passkeys' ), __( 'See, edit or delete what you have written.', 'riviantrackr-passkeys' ) ];
-		}
-		if ( $favorites ) {
-			$links['favorites'] = [ __( 'Saved tires', 'riviantrackr-passkeys' ), __( 'The tires you hearted in the guide, with how their prices have moved.', 'riviantrackr-passkeys' ) ];
-		}
-		$links['comments'] = [ __( 'Your comments', 'riviantrackr-passkeys' ), __( 'Conversations you joined.', 'riviantrackr-passkeys' ) ];
+		$tabs     = (array) ( $context['tabs'] ?? [] );
+		$garage   = in_array( 'garage', $tabs, true ) ? Garage::for_user( $user->ID ) : null;
+		$vehicles = null !== $garage ? $garage['vehicles'] : [];
+		$lists    = in_array( 'checklists', $tabs, true ) ? Checklists::stored( $user->ID ) : [];
+		$passkeys = $this->store->count_for_user( $user->ID );
+		$since    = $user->user_registered ? date_i18n( (string) get_option( 'date_format' ), strtotime( (string) $user->user_registered ) ) : '';
+		$stats    = Overview::normalize_stats( apply_filters( 'riviantrackr_passkeys_overview_stats', Overview::own_stats( $user, $tabs ), $user ), $tabs );
+		$activity = Overview::normalize_activity( apply_filters( 'riviantrackr_passkeys_overview_activity', Overview::own_activity( $user, $tabs ), $user ) );
+		$now      = time();
+		$zone     = wp_timezone_string();
 
 		ob_start();
 		?>
-		<div class="rtpk-account__profile-card">
-			<?php echo get_avatar( $user->ID, 96, '', $name, [ 'class' => 'rtpk-account__avatar rtpk-account__avatar--lg' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_avatar() escapes. ?>
-			<div class="rtpk-account__profile-text">
-				<h3 class="rtpk-account__title"><?php echo esc_html( $name ); ?></h3>
-				<p class="rtpk-account__meta"><?php echo esc_html( $user->user_email ); ?></p>
-				<?php if ( '' !== $since ) : ?>
-					<p class="rtpk-account__meta">
-						<?php
-						printf(
-							/* translators: %s: date */
-							esc_html__( 'Member since %s', 'riviantrackr-passkeys' ),
-							esc_html( $since )
-						);
-						?>
-					</p>
-				<?php endif; ?>
-			</div>
-		</div>
+		<h3 class="rtpk-account__title"><?php esc_html_e( 'Overview', 'riviantrackr-passkeys' ); ?></h3>
+		<?php if ( '' !== $since ) : ?>
+			<p class="rtpk-account__desc">
+				<?php
+				/* translators: %s: date */
+				echo esc_html( sprintf( __( 'Member since %s', 'riviantrackr-passkeys' ), $since ) );
+				?>
+			</p>
+		<?php endif; ?>
 
-		<?php if ( $garage && 0 === $vehicles ) : ?>
+		<?php if ( 0 === $passkeys && in_array( 'security', $tabs, true ) ) : ?>
+			<div class="rtpk-account__block rtpk-account__card rtpk-account__card--row rtpk-ov-nudge" data-rtpk-passkey-nudge>
+				<div>
+					<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Add a passkey', 'riviantrackr-passkeys' ); ?></h4>
+					<p class="rtpk-account__desc"><?php esc_html_e( 'Sign in with Face ID, Touch ID or your device PIN instead of a password.', 'riviantrackr-passkeys' ); ?></p>
+				</div>
+				<a class="rtpk-btn rtpk-btn--secondary" href="#security" data-rtpk-goto="security"><?php esc_html_e( 'Add a passkey', 'riviantrackr-passkeys' ); ?></a>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( null !== $garage && [] === $vehicles ) : ?>
 			<div class="rtpk-account__block rtpk-account__card rtpk-account__card--row rtpk-garage__nudge" data-rtpk-garage-nudge>
 				<span class="rtpk-garage__nudge-icon" aria-hidden="true"><?php echo self::icon( 'car' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></span>
 				<div>
@@ -603,34 +548,74 @@ final class AccountPage {
 			</div>
 		<?php endif; ?>
 
-		<div class="rtpk-account__stats">
-			<?php foreach ( $stats as $stat ) : ?>
-				<a class="rtpk-account__stat" href="#<?php echo esc_attr( $stat['tab'] ); ?>" data-rtpk-goto="<?php echo esc_attr( $stat['tab'] ); ?>">
-					<span class="rtpk-account__stat-icon" aria-hidden="true"><?php echo self::icon( $stat['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></span>
-					<span class="rtpk-account__stat-value"><?php echo esc_html( number_format_i18n( (int) $stat['value'] ) ); ?></span>
-					<span class="rtpk-account__stat-label"><?php echo esc_html( $stat['label'] ); ?></span>
-				</a>
-			<?php endforeach; ?>
-		</div>
+		<?php if ( [] !== $vehicles || [] !== $lists ) : ?>
+			<div class="rtpk-account__block rtpk-account__card rtpk-ov">
+				<div class="rtpk-ov__head">
+					<h4 class="rtpk-account__subtitle"><?php echo esc_html( _n( 'Your Rivian', 'Your Rivians', max( 1, count( $vehicles ) ), 'riviantrackr-passkeys' ) ); ?></h4>
+					<?php if ( null !== $garage && [] !== $vehicles ) : ?>
+						<a href="#garage" data-rtpk-goto="garage"><?php esc_html_e( 'Edit garage', 'riviantrackr-passkeys' ); ?></a>
+					<?php endif; ?>
+				</div>
+				<ul class="rtpk-ov__list">
+					<?php foreach ( $vehicles as $vehicle ) : ?>
+						<?php $row = Overview::vehicle_row( $vehicle ); ?>
+						<li class="rtpk-ov__row">
+							<span class="rtpk-ov__main">
+								<strong><?php echo esc_html( $row['title'] ); ?></strong>
+								<?php if ( '' !== $row['meta'] ) : ?>
+									<span class="rtpk-ov__meta"><?php echo esc_html( $row['meta'] ); ?></span>
+								<?php endif; ?>
+							</span>
+							<?php if ( $row['is_default'] && count( $vehicles ) > 1 ) : ?>
+								<span class="rtpk-badge"><?php esc_html_e( 'Default', 'riviantrackr-passkeys' ); ?></span>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+					<?php foreach ( $lists as $list_id => $list ) : ?>
+						<?php $row = Overview::checklist_row( (string) $list_id, $list ); ?>
+						<li class="rtpk-ov__row">
+							<a class="rtpk-ov__main" href="#checklists" data-rtpk-goto="checklists"><strong><?php echo esc_html( $row['title'] ); ?></strong><span class="rtpk-ov__meta"><?php echo esc_html( $row['meta'] ); ?></span></a>
+							<span class="rtpk-ov__go" aria-hidden="true"><?php echo self::icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></span>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endif; ?>
 
-		<ul class="rtpk-account__links">
-			<?php foreach ( $links as $id => $link ) : ?>
-				<?php
-				if ( ! in_array( $id, $tabs, true ) ) {
-					continue;
-				}
-				?>
-				<li>
-					<a class="rtpk-account__link" href="#<?php echo esc_attr( $id ); ?>" data-rtpk-goto="<?php echo esc_attr( $id ); ?>">
-						<span class="rtpk-account__link-text">
-							<strong><?php echo esc_html( $link[0] ); ?></strong>
-							<span><?php echo esc_html( $link[1] ); ?></span>
-						</span>
-						<?php echo self::icon( 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?>
+		<?php if ( [] !== $stats ) : ?>
+			<div class="rtpk-account__stats">
+				<?php foreach ( $stats as $stat ) : ?>
+					<a class="rtpk-account__stat" href="#<?php echo esc_attr( $stat['tab'] ); ?>" data-rtpk-goto="<?php echo esc_attr( $stat['tab'] ); ?>">
+						<span class="rtpk-account__stat-icon" aria-hidden="true"><?php echo str_starts_with( $stat['icon'], '<svg' ) ? $stat['icon'] : self::icon( '' !== $stat['icon'] ? $stat['icon'] : 'dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG, or inline SVG from the filter like tab icons. ?></span>
+						<span class="rtpk-account__stat-value"><?php echo esc_html( $stat['value'] ); ?></span>
+						<span class="rtpk-account__stat-label"><?php echo esc_html( $stat['label'] ); ?></span>
 					</a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( [] !== $activity ) : ?>
+			<div class="rtpk-account__block rtpk-account__card rtpk-ov">
+				<div class="rtpk-ov__head"><h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Recent activity', 'riviantrackr-passkeys' ); ?></h4></div>
+				<ul class="rtpk-ov__list">
+					<?php foreach ( $activity as $item ) : ?>
+						<li class="rtpk-ov__row">
+							<?php if ( '' !== $item['url'] ) : ?>
+								<a class="rtpk-ov__main" href="<?php echo esc_url( $item['url'] ); ?>">
+							<?php else : ?>
+								<span class="rtpk-ov__main">
+							<?php endif; ?>
+								<span class="rtpk-ov__what"><?php echo esc_html( $item['verb'] ); ?> <strong><?php echo esc_html( $item['title'] ); ?></strong></span>
+								<?php if ( '' !== $item['meta'] ) : ?>
+									<span class="rtpk-ov__meta"><?php echo esc_html( $item['meta'] ); ?></span>
+								<?php endif; ?>
+							<?php echo '' !== $item['url'] ? '</a>' : '</span>'; ?>
+							<time class="rtpk-ov__date" datetime="<?php echo esc_attr( gmdate( 'c', $item['time'] ) ); ?>"><?php echo esc_html( CommentThreads::short_date( $item['time'], $now, $zone ) ); ?></time>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endif; ?>
 		<?php
 		return (string) ob_get_clean();
 	}

@@ -79,19 +79,22 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 			$member,
 			Garage::META,
 			[
-				'vehicles' => [ [ 'id' => 'v1', 'model' => 'r2', 'year' => 2026 ] ],
+				'vehicles' => [ [ 'id' => 'v1', 'model' => 'r2', 'year' => 2026 ], [ 'id' => 'v2', 'model' => 'r1s', 'year' => 2025 ] ],
 				'default'  => 'v1',
 			]
 		);
+		$admin = self::factory()->user->create( [ 'display_name' => 'Admin', 'role' => 'administrator' ] );
 		$this->add( [ 'comment_author' => 'Jose Castillo', 'user_id' => $this->author ] );
+		$this->add( [ 'comment_author' => 'Site admin', 'user_id' => $admin ] );
 		$this->add( [ 'comment_author' => 'Owner', 'user_id' => $member ] );
 
 		$html = $this->section();
 		$this->assertStringContainsString( 'is-author">Author<', $html );
-		$this->assertStringContainsString( '>R2 owner<', $html );
+		$this->assertStringContainsString( 'is-author">Admin<', $html );
+		$this->assertStringContainsString( '>R2 owner</span><span class="rtpk-c__tag">R1S owner<', $html, 'every model, the default first' );
 
 		update_user_meta( $member, Comments::BADGE_META, '0' );
-		$this->assertStringNotContainsString( '>R2 owner<', $this->section(), 'the member hid it' );
+		$this->assertStringContainsString( '>R2 owner<', $this->section(), 'the old opt-out no longer hides tags' );
 	}
 
 	public function test_a_reply_emails_the_person_it_answers_once(): void {
@@ -135,12 +138,11 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 	public function test_the_form_choices_are_saved(): void {
 		$member = self::factory()->user->create();
 		wp_set_current_user( $member );
-		$_POST = [ 'rtpk_notify' => '1', 'rtpk_badge_field' => '1' ];
+		$_POST = [ 'rtpk_notify' => '1' ];
 		$id    = $this->add( [ 'user_id' => $member ] );
 		$this->plugin()->comment_list()->on_comment_post( $id, 1, [] );
 
 		$this->assertSame( '1', get_comment_meta( $id, Comments::NOTIFY_META, true ) );
-		$this->assertSame( '0', get_user_meta( $member, Comments::BADGE_META, true ), 'badge box shown and left unticked' );
 	}
 
 	public function test_unsubscribe_clears_every_opt_in_for_that_address(): void {
