@@ -337,7 +337,9 @@ final class Comments {
 		);
 		$commenter = wp_get_current_commenter();
 
-		$extra = '<p class="rtpk-c-form__check comment-form-rtpk-notify"><label><input type="checkbox" name="rtpk_notify" value="1" checked> '
+		// Members who turned comment replies off in My account start unticked.
+		$notify = ! $signed_in || Notifications::replies_on( $user->ID );
+		$extra  = '<p class="rtpk-c-form__check comment-form-rtpk-notify"><label><input type="checkbox" name="rtpk_notify" value="1"' . ( $notify ? ' checked' : '' ) . '> '
 			. esc_html__( 'Email me when someone replies', 'riviantrackr-passkeys' ) . '</label></p>';
 
 		$as = '';
@@ -594,6 +596,11 @@ final class Comments {
 		);
 		foreach ( (array) $ids as $id ) {
 			delete_comment_meta( (int) $id, self::NOTIFY_META );
+		}
+		// A member who stops them from an email has them off in My account too.
+		$user = get_user_by( 'email', $email );
+		if ( $user instanceof \WP_User ) {
+			update_user_meta( $user->ID, Notifications::REPLY_META, '0' );
 		}
 		return count( (array) $ids );
 	}

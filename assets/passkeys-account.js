@@ -290,6 +290,26 @@
 			});
 		}
 
+		/* ------------------------------------------------ notifications */
+
+		toArray(root.querySelectorAll('[data-rtpk-notify]')).forEach(function (input) {
+			input.addEventListener('change', function () {
+				var on = input.checked;
+				input.disabled = true;
+				api('account/notifications', { id: input.getAttribute('data-rtpk-notify'), on: on })
+					.then(function () {
+						showMsg(msg, '', '');
+					})
+					.catch(function (err) {
+						input.checked = !on;
+						showMsg(msg, describe(err), 'error');
+					})
+					.then(function () {
+						input.disabled = false;
+					});
+			});
+		});
+
 		/* ------------------------------------------------- your data */
 
 		var exportBtn = root.querySelector('[data-rtpk-export-data]');
