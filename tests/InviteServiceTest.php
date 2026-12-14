@@ -143,7 +143,7 @@ final class InviteServiceTest extends TestCase {
 			]
 		);
 		$this->assertStringContainsString( 'background:#ffffff', $email['html'] );
-		$this->assertStringContainsString( 'color:#1d1d1f', $email['html'] );
+		$this->assertStringContainsString( 'color:#1a1c20', $email['html'] );
 		$this->assertStringNotContainsString( '#16191e', $email['html'] );
 		$this->assertStringContainsString( '<img src="https://riviantrackr.test/logo.png"', $email['html'] );
 		$this->assertStringContainsString( 'alt="RivianTrackr"', $email['html'] );
