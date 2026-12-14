@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Admin and light variants in paper and ink.** Settings > Passkeys, Passkey invitations and every `theme="light"` variant drop the old Apple blue for the tire guide admin palette (gold buttons, brass links). Light invitation emails use brass links.
 - **iPhone mono font.** Mono text starts with `ui-monospace` so it no longer falls back to Courier on iOS.
 - **Comment dates** have a 40px tap area.
+- **Sign-in and join titles** are 32px/700 like every other page title on the site (28px on phones).
 
 ## [1.17.1] - 2026-12-14
 

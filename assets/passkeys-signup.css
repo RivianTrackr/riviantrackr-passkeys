@@ -85,10 +85,10 @@ html[data-rt-theme="light"] .rtpk-signup,
 
 .rtpk-signup__title {
 	margin: 0 0 6px;
-	font-size: 24px;
+	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.2;
-	letter-spacing: -0.3px;
+	letter-spacing: -0.8px;
 	color: var(--rtpk-heading);
 }
 
@@ -397,7 +397,7 @@ html[data-rt-theme="light"] .rtpk-signup,
 	}
 
 	.rtpk-signup__title {
-		font-size: 22px;
+		font-size: 28px;
 	}
 }
 
