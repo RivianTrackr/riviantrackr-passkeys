@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-14
+
+### Changed
+
+- **My account is full width.** `.rtpk-account` no longer caps itself at 1040px, so on riviantrackr.com it takes the page's content width (1290px, the same edges as the Owner requests board and the header) like the other pages.
+
 ## [1.16.0] - 2026-12-14
 
 ### Added
