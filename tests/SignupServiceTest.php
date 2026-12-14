@@ -437,6 +437,41 @@ final class SignupServiceTest extends TestCase {
 		$this->assertSame( 'https://riviantrackr.test/', $this->signup->continue_url_for( $row ), 'the continue setting decides instead' );
 	}
 
+	// ---- extra form fields ----------------------------------------------
+
+	public function test_extras_ride_along_to_the_verified_signup(): void {
+		$this->signup->handle_request( $this->valid_input( [ 'extras' => [ 'rtnl_optin' => '1' ] ] ), '203.0.113.9' );
+		$row = reset( $this->store->rows );
+		$this->assertSame( [ 'rtnl_optin' => '1' ], $row['extras'] );
+
+		$user  = $this->signup->complete( $row );
+		$fired = array_values( array_filter( $GLOBALS['rtpk_test_actions'], static fn( $a ) => 'riviantrackr_passkeys_signup_verified' === $a[0] ) );
+		$this->assertSame( $user, $fired[0][1][0] );
+		$this->assertSame( [ 'rtnl_optin' => '1' ], $fired[0][1][1]['extras'], 'listeners read the extras once the address is confirmed' );
+	}
+
+	public function test_extras_are_bounded_and_plain_text(): void {
+		$raw = [
+			'ok_key'   => ' <b>yes</b> ',
+			'Bad-Key'  => '1',
+			'nested'   => [ 'a' => 'b' ],
+			7          => 'numeric key',
+			'long'     => str_repeat( 'x', 500 ),
+		];
+		for ( $i = 0; $i < 20; $i++ ) {
+			$raw[ 'k' . $i ] = 'v';
+		}
+		$clean = SignupService::sanitize_extras( $raw );
+		$this->assertSame( 'yes', $clean['ok_key'] );
+		$this->assertArrayNotHasKey( 'Bad-Key', $clean );
+		$this->assertArrayNotHasKey( 'nested', $clean );
+		$this->assertArrayNotHasKey( 7, $clean );
+		$this->assertSame( 100, strlen( $clean['long'] ) );
+		$this->assertCount( 10, $clean );
+		$this->assertSame( [], RivianTrackr\Passkeys\PendingSignupStore::decode_extras( 'not json' ) );
+		$this->assertSame( [ 'a' => '1' ], RivianTrackr\Passkeys\PendingSignupStore::decode_extras( '{"a":"1"}' ) );
+	}
+
 	public function test_continue_url_for_checks_the_stored_address_again(): void {
 		update_option( SignupService::OPTION, [ 'enabled' => true, 'continue_url' => 'https://riviantrackr.test/welcome/' ] );
 		$this->signup->flush();
