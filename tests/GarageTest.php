@@ -77,7 +77,7 @@ final class GarageTest extends TestCase {
 	public function test_model_and_year_are_required_and_checked(): void {
 		$this->assertArrayHasKey( 'model', $this->check( [ 'model' => 'cybertruck' ] )['errors'] );
 		$this->assertArrayHasKey( 'year', $this->check( [ 'year' => 2019 ] )['errors'] );
-		$this->assertArrayHasKey( 'year', $this->check( [ 'model' => 'r2', 'year' => 2024, 'wheels' => [] ] )['errors'], 'R2 starts in 2026' );
+		$this->assertArrayHasKey( 'year', $this->check( [ 'model' => 'r2', 'year' => 2024, 'wheels' => [] ] )['errors'], 'R2 starts in 2027' );
 		$this->assertArrayHasKey( 'year', $this->check( [ 'year' => 2030 ] )['errors'], 'no further ahead than next year' );
 	}
 
@@ -187,7 +187,7 @@ final class GarageTest extends TestCase {
 
 	public function test_first_vehicle_becomes_the_default_and_others_can_take_over(): void {
 		$first  = Garage::add( 7, $this->check()['data'] );
-		$second = Garage::add( 7, $this->check( [ 'model' => 'r2', 'year' => 2026, 'nickname' => '', 'wheels' => [ [ 'wheel_id' => 7 ] ] ] )['data'] );
+		$second = Garage::add( 7, $this->check( [ 'model' => 'r2', 'year' => 2027, 'nickname' => '', 'wheels' => [ [ 'wheel_id' => 7 ] ] ] )['data'] );
 
 		$this->assertMatchesRegularExpression( '/^[a-f0-9]{8}$/', $first );
 		$garage = Garage::for_user( 7, $this->wheels );

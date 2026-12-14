@@ -33,8 +33,8 @@ final class VehiclesTest extends TestCase {
 
 	public function test_years_run_newest_first_up_to_next_year(): void {
 		$this->assertSame( [ 2027, 2026, 2025, 2024, 2023, 2022 ], Vehicles::years( Vehicles::model( 'r1s' ), 2026 ) );
-		$this->assertSame( [ 2027, 2026 ], Vehicles::years( Vehicles::model( 'r2' ), 2026 ) );
-		$this->assertSame( [ 2026 ], Vehicles::years( Vehicles::model( 'r2' ), 2024 ), 'never before the first year' );
+		$this->assertSame( [ 2027 ], Vehicles::years( Vehicles::model( 'r2' ), 2026 ), 'R2 starts with the 2027 model year' );
+		$this->assertSame( [ 2027 ], Vehicles::years( Vehicles::model( 'r2' ), 2024 ), 'never before the first year' );
 
 		$retired = [ 'generations' => [ 'gen1' => [ 2022, 2024 ] ] ];
 		$this->assertSame( [ 2024, 2023, 2022 ], Vehicles::years( $retired, 2026 ), 'a retired model stops at its last year' );

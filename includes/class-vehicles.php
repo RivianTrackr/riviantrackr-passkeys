@@ -58,7 +58,7 @@ final class Vehicles {
 				'label'       => 'R2',
 				'platform'    => 'r2',
 				'group'       => 'R2',
-				'generations' => [ 'gen1' => [ 2026, 0 ] ],
+				'generations' => [ 'gen1' => [ 2027, 0 ] ],
 			],
 		];
 	}
