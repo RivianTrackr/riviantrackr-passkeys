@@ -289,9 +289,9 @@ body.rtpk-branded.login .notice {
 	margin: 20px 0 0;
 	padding: 12px 14px;
 	border: 1px solid var(--rtpk-border);
-	border-left: 3px solid var(--rtpk-accent);
-	border-radius: var(--rtpk-radius);
-	background: var(--rtpk-bg);
+	border-color: color-mix(in srgb, var(--rtpk-accent) 40%, transparent);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--rtpk-accent) 7%, var(--rtpk-bg));
 	color: var(--rtpk-text);
 	font-size: 14px;
 	line-height: 1.5;
@@ -300,14 +300,14 @@ body.rtpk-branded.login .notice {
 
 body.rtpk-branded.login #login_error,
 body.rtpk-branded.login .notice-error {
-	border-left-color: var(--rtpk-error);
-	background: color-mix(in srgb, var(--rtpk-error) 10%, var(--rtpk-bg));
+	border-color: color-mix(in srgb, var(--rtpk-error) 40%, transparent);
+	background: color-mix(in srgb, var(--rtpk-error) 7%, var(--rtpk-bg));
 }
 
 body.rtpk-branded.login .success,
 body.rtpk-branded.login .notice-success {
-	border-left-color: var(--rtpk-success);
-	background: color-mix(in srgb, var(--rtpk-success) 10%, var(--rtpk-bg));
+	border-color: color-mix(in srgb, var(--rtpk-success) 40%, transparent);
+	background: color-mix(in srgb, var(--rtpk-success) 7%, var(--rtpk-bg));
 }
 
 body.rtpk-branded.login .message a,

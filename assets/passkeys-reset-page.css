@@ -41,7 +41,8 @@
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-reset-page {
+html[data-rt-theme="light"] .rtpk-reset-page,
+.rtpk-reset-page.is-light {
 	--rtpk-bg: #ffffff;
 	--rtpk-bg-deep: #eeece7;
 	--rtpk-bg-hover: #eeece7;
@@ -60,22 +61,6 @@ html[data-rt-theme="light"] .rtpk-reset-page {
 	--rtpk-accent-text-hover: #6f4700;
 }
 
-.rtpk-reset-page.is-light {
-	--rtpk-bg: #ffffff;
-	--rtpk-bg-deep: #f5f5f7;
-	--rtpk-bg-hover: #e8e8ed;
-	--rtpk-bg-input: #ffffff;
-	--rtpk-text: #1d1d1f;
-	--rtpk-text-secondary: #6e6e73;
-	--rtpk-text-muted: #86868b;
-	--rtpk-heading: #1d1d1f;
-	--rtpk-border: #d2d2d7;
-	--rtpk-border-hover: #b0b0b5;
-	--rtpk-error: #ff3b30;
-	--rtpk-success: #34c759;
-	--rtpk-info: #0071e3;
-	--rtpk-placeholder: #86868b;
-}
 
 .rtpk-reset-page *,
 .rtpk-reset-page *::before,
@@ -88,22 +73,22 @@ html[data-rt-theme="light"] .rtpk-reset-page {
 	margin: 0 0 16px;
 	padding: 12px 14px;
 	border: 1px solid var(--rtpk-border);
-	border-left: 3px solid var(--rtpk-info);
-	border-radius: var(--rtpk-radius);
-	background: var(--rtpk-bg-deep);
+	border-color: color-mix(in srgb, var(--rtpk-accent) 40%, transparent);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--rtpk-accent) 7%, var(--rtpk-bg));
 	color: var(--rtpk-text);
 	font-size: 14px;
 	line-height: 1.5;
 }
 
 .rtpk-reset-page__notice.is-error {
-	border-left-color: var(--rtpk-error);
-	background: color-mix(in srgb, var(--rtpk-error) 10%, var(--rtpk-bg-deep));
+	border-color: color-mix(in srgb, var(--rtpk-error) 40%, transparent);
+	background: color-mix(in srgb, var(--rtpk-error) 7%, var(--rtpk-bg));
 }
 
 .rtpk-reset-page__notice.is-success {
-	border-left-color: var(--rtpk-success);
-	background: color-mix(in srgb, var(--rtpk-success) 10%, var(--rtpk-bg-deep));
+	border-color: color-mix(in srgb, var(--rtpk-success) 40%, transparent);
+	background: color-mix(in srgb, var(--rtpk-success) 7%, var(--rtpk-bg));
 }
 
 /* Headings and copy */

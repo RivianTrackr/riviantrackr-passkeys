@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-14
+
+### Changed
+
+- **Sign-in page.** The "Sign in" title is visible, the same size as the join page's title. The passkey button stays the one gold button and password sign-in is an outline button.
+- **My account header.** The member's name is the page title at 32px with a short lede, on the page like the Owner requests board header. The gold "My account" eyebrow and the gray band are gone, and the tabs and panels sit in one card below.
+- **Neutral selected tab.** The selected sidebar tab is the card surface with a border instead of gold, and on phones the selected pill is ink.
+- **Plain overview icons.** The count tiles show a small muted icon without the gold circle.
+- **Notices like the article Update box.** Sign-in, join, reset, wp-login and account notices use a soft gold box with a thin border on all sides instead of a left bar. Errors and successes use the same shape in their own color.
+- **Admin and light variants in paper and ink.** Settings > Passkeys, Passkey invitations and every `theme="light"` variant drop the old Apple blue for the tire guide admin palette (gold buttons, brass links). Light invitation emails use brass links.
+- **iPhone mono font.** Mono text starts with `ui-monospace` so it no longer falls back to Courier on iOS.
+- **Comment dates** have a 40px tap area.
+- **Sign-in and join titles** are 32px/700 like every other page title on the site (28px on phones).
+
 ## [1.17.1] - 2026-12-14
 
 ### Fixed

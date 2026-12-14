@@ -32,7 +32,8 @@
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-garage-cta {
+html[data-rt-theme="light"] .rtpk-garage-cta,
+.rtpk-garage-cta.is-light {
 	--rtpk-cta-bg: #ffffff;
 	--rtpk-cta-bg-deep: #eeece7;
 	--rtpk-cta-text: #1a1c20;
@@ -42,16 +43,6 @@ html[data-rt-theme="light"] .rtpk-garage-cta {
 	--rtpk-cta-accent-text-hover: #6f4700;
 }
 
-.rtpk-garage-cta.is-light {
-	--rtpk-cta-bg: #ffffff;
-	--rtpk-cta-bg-deep: #f5f5f7;
-	--rtpk-cta-text: #1d1d1f;
-	--rtpk-cta-text-secondary: #6e6e73;
-	--rtpk-cta-border: #d2d2d7;
-	--rtpk-cta-accent: #0071e3;
-	--rtpk-cta-accent-hover: #0077ed;
-	--rtpk-cta-on-accent: #ffffff;
-}
 
 .rtpk-garage-cta *,
 .rtpk-garage-cta *::before,

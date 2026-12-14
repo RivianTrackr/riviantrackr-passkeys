@@ -39,7 +39,8 @@
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-signup {
+html[data-rt-theme="light"] .rtpk-signup,
+.rtpk-signup.is-light {
 	--rtpk-bg: #ffffff;
 	--rtpk-bg-deep: #eeece7;
 	--rtpk-bg-hover: #eeece7;
@@ -57,24 +58,6 @@ html[data-rt-theme="light"] .rtpk-signup {
 	--rtpk-accent-text-hover: #6f4700;
 }
 
-.rtpk-signup.is-light {
-	--rtpk-bg: #ffffff;
-	--rtpk-bg-deep: #f5f5f7;
-	--rtpk-bg-hover: #e8e8ed;
-	--rtpk-bg-input: #ffffff;
-	--rtpk-text: #1d1d1f;
-	--rtpk-text-secondary: #6e6e73;
-	--rtpk-text-muted: #86868b;
-	--rtpk-heading: #1d1d1f;
-	--rtpk-border: #d2d2d7;
-	--rtpk-border-hover: #b0b0b5;
-	--rtpk-accent: #fba919;
-	--rtpk-accent-hover: #ffbe4a;
-	--rtpk-on-accent: #15130e;
-	--rtpk-error: #ff3b30;
-	--rtpk-success: #34c759;
-	--rtpk-placeholder: #86868b;
-}
 
 .rtpk-signup *,
 .rtpk-signup *::before,
@@ -87,25 +70,25 @@ html[data-rt-theme="light"] .rtpk-signup {
 	margin: 0 0 16px;
 	padding: 12px 14px;
 	border: 1px solid var(--rtpk-border);
-	border-left: 3px solid var(--rtpk-accent);
-	border-radius: var(--rtpk-radius);
-	background: var(--rtpk-bg-deep);
+	border-color: color-mix(in srgb, var(--rtpk-accent) 40%, transparent);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--rtpk-accent) 7%, var(--rtpk-bg));
 	color: var(--rtpk-text);
 	font-size: 14px;
 	line-height: 1.5;
 }
 
 .rtpk-signup__notice.is-error {
-	border-left-color: var(--rtpk-error);
-	background: color-mix(in srgb, var(--rtpk-error) 10%, var(--rtpk-bg-deep));
+	border-color: color-mix(in srgb, var(--rtpk-error) 40%, transparent);
+	background: color-mix(in srgb, var(--rtpk-error) 7%, var(--rtpk-bg));
 }
 
 .rtpk-signup__title {
 	margin: 0 0 6px;
-	font-size: 24px;
+	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.2;
-	letter-spacing: -0.3px;
+	letter-spacing: -0.8px;
 	color: var(--rtpk-heading);
 }
 
@@ -414,7 +397,7 @@ html[data-rt-theme="light"] .rtpk-signup {
 	}
 
 	.rtpk-signup__title {
-		font-size: 22px;
+		font-size: 28px;
 	}
 }
 

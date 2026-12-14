@@ -49,7 +49,7 @@ const dataPanel = `
 function markup() {
 	return `
 		<div class="rtpk-account" data-rtpk-account>
-			<h2 class="rtpk-account__name">Jose</h2>
+			<h1 class="rtpk-account__name">Jose</h1>
 			<nav role="tablist">${tab('overview', true)}${tab('profile', false)}${tab('security', false)}${tab('data', false)}</nav>
 			<p data-rtpk-msg hidden></p>
 			${panel('overview', true, '<a data-rtpk-goto="security" href="#security">Passkeys</a>')}
