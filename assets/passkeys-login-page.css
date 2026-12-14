@@ -86,10 +86,10 @@ html[data-rt-theme="light"] .rtpk-login-page,
 /* Title, same as the join page */
 .rtpk-login-page__title {
 	margin: 0 0 20px;
-	font-size: 24px;
+	font-size: 32px;
 	font-weight: 700;
 	line-height: 1.2;
-	letter-spacing: -0.3px;
+	letter-spacing: -0.8px;
 	color: var(--rtpk-heading);
 }
 
@@ -327,7 +327,7 @@ html[data-rt-theme="light"] .rtpk-login-page,
 	}
 
 	.rtpk-login-page__title {
-		font-size: 22px;
+		font-size: 28px;
 	}
 }
 
