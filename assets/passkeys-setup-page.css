@@ -31,6 +31,8 @@
 	box-sizing: border-box;
 	--rtpk-accent-text: var(--rtpk-accent);
 	--rtpk-accent-text-hover: var(--rtpk-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
@@ -46,6 +48,8 @@ html[data-rt-theme="light"] .rtpk-setup-page {
 	--rtpk-success: var(--rtc-success, #157f3c);
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
 }
 
 .rtpk-setup-page.is-light {
@@ -59,6 +63,8 @@ html[data-rt-theme="light"] .rtpk-setup-page {
 	--rtpk-success: #157f3c;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 
@@ -183,7 +189,7 @@ html[data-rt-theme="light"] .rtpk-setup-page {
 }
 
 .rtpk-setup-page .rtpk-btn--primary:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 

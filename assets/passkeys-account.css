@@ -33,6 +33,8 @@
 	box-sizing: border-box;
 	--rtpk-accent-text: var(--rtpk-accent);
 	--rtpk-accent-text-hover: var(--rtpk-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
@@ -56,6 +58,8 @@ html[data-rt-theme="light"] .rtpk-account {
 	--rtpk-star-empty: #d9d5cd;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
 }
 
 .rtpk-account.is-light {
@@ -77,6 +81,8 @@ html[data-rt-theme="light"] .rtpk-account {
 	--rtpk-star-empty: #d9d5cd;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 
@@ -213,7 +219,7 @@ html[data-rt-theme="light"] .rtpk-account {
 }
 
 .rtpk-account .rtpk-account__tab:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -344,7 +350,7 @@ html[data-rt-theme="light"] .rtpk-account {
 }
 
 .rtpk-account__stat:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -450,7 +456,7 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account a.rtpk-ov__main:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 	border-radius: 4px;
 }
@@ -514,7 +520,7 @@ color: var(--rtpk-text-muted);
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 14px;
-	border: 1px solid var(--rtpk-border);
+	border: 1px solid var(--rtpk-control);
 	border-radius: var(--rtpk-radius);
 	background: var(--rtpk-bg-input);
 	color: var(--rtpk-text);
@@ -532,13 +538,14 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account__input:hover {
-	border-color: var(--rtpk-border-hover);
+	border-color: var(--rtpk-control);
 }
 
 .rtpk-account__input:focus {
-	outline: none;
-	border-color: var(--rtpk-accent);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--rtpk-accent) 25%, transparent);
+	outline: 2px solid var(--rtpk-focus);
+	outline-offset: 2px;
+	border-color: var(--rtpk-focus);
+	box-shadow: none;
 }
 
 .rtpk-account__textarea {
@@ -636,7 +643,7 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account .rtpk-btn:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -1059,7 +1066,7 @@ white-space: nowrap;
 }
 
 .rtpk-account__textbtn:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 	border-radius: 2px;
 }
@@ -1225,7 +1232,7 @@ white-space: nowrap;
 }
 
 .rtpk-account__upload:focus-within {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -1653,7 +1660,7 @@ white-space: nowrap;
 }
 
 .rtpk-switch input:focus-visible + .rtpk-switch__track {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 

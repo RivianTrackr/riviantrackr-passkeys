@@ -35,6 +35,8 @@
 	box-sizing: border-box;
 	--rtpk-accent-text: var(--rtpk-accent);
 	--rtpk-accent-text-hover: var(--rtpk-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
@@ -54,6 +56,8 @@ html[data-rt-theme="light"] .rtpk-manager {
 	--rtpk-success: var(--rtc-success, #157f3c);
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
 }
 
 .rtpk-manager.is-light {
@@ -71,6 +75,8 @@ html[data-rt-theme="light"] .rtpk-manager {
 	--rtpk-success: #157f3c;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 
@@ -158,7 +164,7 @@ html[data-rt-theme="light"] .rtpk-manager {
 }
 
 .rtpk-btn:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -303,7 +309,7 @@ html[data-rt-theme="light"] .rtpk-manager {
 	min-width: 160px;
 	min-height: 36px;
 	padding: 6px 10px;
-	border: 1px solid var(--rtpk-border);
+	border: 1px solid var(--rtpk-control);
 	border-radius: var(--rtpk-radius);
 	background: var(--rtpk-bg-input);
 	color: var(--rtpk-text);
@@ -312,9 +318,10 @@ html[data-rt-theme="light"] .rtpk-manager {
 }
 
 .rtpk-item__edit-input:focus {
-	outline: none;
-	border-color: var(--rtpk-accent);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--rtpk-accent) 25%, transparent);
+	outline: 2px solid var(--rtpk-focus);
+	outline-offset: 2px;
+	border-color: var(--rtpk-focus);
+	box-shadow: none;
 }
 
 .rtpk-badge {
