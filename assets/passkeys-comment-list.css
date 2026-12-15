@@ -5,21 +5,21 @@
    in dark and brass in light. Rules that meet the theme's own comment form
    styles start with #comments so they win without !important. */
 .rtpk-comments {
-	--rtpk-c-heading: #f6f4f0;
-	--rtpk-c-text: #ece9e4;
-	--rtpk-c-text-2: #a6a39c;
-	--rtpk-c-muted: #8f8c85;
-	--rtpk-c-line: #3a3e45;
-	--rtpk-c-line-strong: #4e525a;
+	--rtpk-c-heading: var(--rtc-heading, #f6f4f0);
+	--rtpk-c-text: var(--rtc-text, #ece9e4);
+	--rtpk-c-text-2: var(--rtc-text-2, #a6a39c);
+	--rtpk-c-muted: var(--rtc-muted, #8f8c85);
+	--rtpk-c-line: var(--rtc-line, #3a3e45);
+	--rtpk-c-line-strong: var(--rtc-line-strong, #4e525a);
 	--rtpk-c-divider: #24272d;
-	--rtpk-c-raised: #1f2228;
-	--rtpk-c-input: #16191e;
+	--rtpk-c-raised: var(--rtc-raised, #1f2228);
+	--rtpk-c-input: var(--rtc-card, #16191e);
 	--rtpk-c-placeholder: #a6a39c;
-	--rtpk-c-gold: #fba919;
-	--rtpk-c-gold-hover: #ffbe4a;
-	--rtpk-c-on-gold: #15130e;
-	--rtpk-c-accent-text: #fba919;
-	--rtpk-c-accent-text-hover: #ffbe4a;
+	--rtpk-c-gold: var(--rtc-gold, #fba919);
+	--rtpk-c-gold-hover: var(--rtc-gold-hover, #ffbe4a);
+	--rtpk-c-on-gold: var(--rtc-on-gold, #15130e);
+	--rtpk-c-accent-text: var(--rtc-accent-text, #fba919);
+	--rtpk-c-accent-text-hover: var(--rtc-accent-text-hover, #ffbe4a);
 	--rtpk-c-author-bg: color-mix(in srgb, #fba919 14%, #16191e);
 	display: flex;
 	flex-direction: column;
@@ -30,18 +30,18 @@
 }
 
 html[data-rt-theme="light"] .rtpk-comments {
-	--rtpk-c-heading: #121316;
-	--rtpk-c-text: #1a1c20;
-	--rtpk-c-text-2: #53565c;
-	--rtpk-c-muted: #686b71;
-	--rtpk-c-line: #e3e0d9;
-	--rtpk-c-line-strong: #cdc9c1;
+	--rtpk-c-heading: var(--rtc-heading, #121316);
+	--rtpk-c-text: var(--rtc-text, #1a1c20);
+	--rtpk-c-text-2: var(--rtc-text-2, #53565c);
+	--rtpk-c-muted: var(--rtc-muted, #686b71);
+	--rtpk-c-line: var(--rtc-line, #e3e0d9);
+	--rtpk-c-line-strong: var(--rtc-line-strong, #cdc9c1);
 	--rtpk-c-divider: #e3e0d9;
-	--rtpk-c-raised: #eeece7;
-	--rtpk-c-input: #ffffff;
+	--rtpk-c-raised: var(--rtc-raised, #eeece7);
+	--rtpk-c-input: var(--rtc-card, #ffffff);
 	--rtpk-c-placeholder: #686b71;
-	--rtpk-c-accent-text: #8a5800;
-	--rtpk-c-accent-text-hover: #6f4700;
+	--rtpk-c-accent-text: var(--rtc-accent-text, #8a5800);
+	--rtpk-c-accent-text-hover: var(--rtc-accent-text-hover, #6f4700);
 	--rtpk-c-author-bg: color-mix(in srgb, #fba919 16%, #ffffff);
 }
 
@@ -403,7 +403,7 @@ html[data-rt-theme="light"] .rtpk-comments {
 #comments.rtpk-comments .rtpk-c--reply .rtpk-c__avatar {
 	width: 28px;
 	height: 28px;
-	font-size: 11px;
+	font-size: 12px;
 }
 
 .rtpk-c__main {

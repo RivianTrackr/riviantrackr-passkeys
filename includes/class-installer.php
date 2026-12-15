@@ -59,8 +59,23 @@ final class Installer {
 		if ( self::is_current() ) {
 			return;
 		}
+		if ( ! self::has_version( 5 ) ) {
+			self::light_emails();
+		}
 		self::create_table();
 		update_option( self::DB_VERSION_OPTION, RTPK_DB_VERSION );
+	}
+
+	/**
+	 * DB version 5: emails switch to the light palette (light is the site
+	 * default). Runs once; choosing Dark again in the invitation settings sticks.
+	 */
+	public static function light_emails(): void {
+		$stored = get_option( InviteService::OPTION, [] );
+		if ( is_array( $stored ) && 'dark' === ( $stored['theme'] ?? '' ) ) {
+			$stored['theme'] = 'light';
+			update_option( InviteService::OPTION, $stored );
+		}
 	}
 
 	/**

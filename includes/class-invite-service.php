@@ -48,7 +48,7 @@ final class InviteService {
 			'from_name'   => '',
 			'from_email'  => '',
 			'logo_id'     => 0,
-			'theme'       => 'dark',
+			'theme'       => 'light',
 		];
 	}
 
@@ -87,7 +87,7 @@ final class InviteService {
 		$subject = sanitize_text_field( (string) ( $input['subject'] ?? '' ) );
 		$body    = trim( wp_strip_all_tags( (string) ( $input['body'] ?? '' ) ) );
 		$days    = (int) ( $input['expiry_days'] ?? $defaults['expiry_days'] );
-		$theme   = (string) ( $input['theme'] ?? 'dark' );
+		$theme   = (string) ( $input['theme'] ?? 'light' );
 
 		$from_raw   = trim( (string) ( $input['from_email'] ?? '' ) );
 		$from_email = '' !== $from_raw ? sanitize_email( $from_raw ) : '';
@@ -108,7 +108,7 @@ final class InviteService {
 			'from_name'   => sanitize_text_field( (string) ( $input['from_name'] ?? '' ) ),
 			'from_email'  => $from_email,
 			'logo_id'     => absint( $input['logo_id'] ?? 0 ),
-			'theme'       => in_array( $theme, [ 'dark', 'light' ], true ) ? $theme : 'dark',
+			'theme'       => in_array( $theme, [ 'dark', 'light' ], true ) ? $theme : 'light',
 		];
 	}
 
@@ -138,7 +138,8 @@ final class InviteService {
 	}
 
 	/**
-	 * Email colours. Dark is the site's "ink & brass" palette.
+	 * Email colours. Light (paper and ink) is the default, like the site;
+	 * dark is the site's "ink & brass" palette.
 	 *
 	 * @return array<string,string>
 	 */

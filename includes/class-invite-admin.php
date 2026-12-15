@@ -200,8 +200,8 @@ final class InviteAdmin {
 								<div>
 									<label class="rtpk-field-label" for="rtpk-invite-theme"><?php esc_html_e( 'Colours', 'riviantrackr-passkeys' ); ?></label>
 									<select id="rtpk-invite-theme" class="rtpk-input rtpk-select" name="<?php echo esc_attr( $name ); ?>[theme]" data-rtpk-theme>
-										<option value="dark" <?php selected( $o['theme'], 'dark' ); ?>><?php esc_html_e( 'Dark — matches the site (ink & brass)', 'riviantrackr-passkeys' ); ?></option>
-										<option value="light" <?php selected( $o['theme'], 'light' ); ?>><?php esc_html_e( 'Light — white card, gold button', 'riviantrackr-passkeys' ); ?></option>
+										<option value="light" <?php selected( $o['theme'], 'light' ); ?>><?php esc_html_e( 'Light: white card, gold button', 'riviantrackr-passkeys' ); ?></option>
+										<option value="dark" <?php selected( $o['theme'], 'dark' ); ?>><?php esc_html_e( 'Dark: ink & brass', 'riviantrackr-passkeys' ); ?></option>
 									</select>
 								</div>
 								<div>

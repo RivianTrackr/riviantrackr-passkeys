@@ -4,22 +4,22 @@
    moved to the top of the form by passkeys-login.js. */
 .rtpk-login-page {
 	--rtpk-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	--rtpk-bg: #16191e;
+	--rtpk-bg: var(--rtc-card, #16191e);
 	--rtpk-bg-deep: #121418;
-	--rtpk-bg-hover: #1f2228;
+	--rtpk-bg-hover: var(--rtc-raised, #1f2228);
 	--rtpk-bg-input: #3a3e45;
-	--rtpk-text: #ece9e4;
-	--rtpk-text-secondary: #a6a39c;
-	--rtpk-text-muted: #8f8c85;
-	--rtpk-heading: #f6f4f0;
-	--rtpk-border: #3a3e45;
-	--rtpk-border-hover: #4e525a;
-	--rtpk-accent: #fba919;
-	--rtpk-accent-hover: #ffbe4a;
-	--rtpk-on-accent: #15130e;
-	--rtpk-error: #ef4444;
-	--rtpk-success: #4ade80;
-	--rtpk-info: #60a5fa;
+	--rtpk-text: var(--rtc-text, #ece9e4);
+	--rtpk-text-secondary: var(--rtc-text-2, #a6a39c);
+	--rtpk-text-muted: var(--rtc-muted, #8f8c85);
+	--rtpk-heading: var(--rtc-heading, #f6f4f0);
+	--rtpk-border: var(--rtc-line, #3a3e45);
+	--rtpk-border-hover: var(--rtc-line-strong, #4e525a);
+	--rtpk-accent: var(--rtc-gold, #fba919);
+	--rtpk-accent-hover: var(--rtc-gold-hover, #ffbe4a);
+	--rtpk-on-accent: var(--rtc-on-gold, #15130e);
+	--rtpk-error: var(--rtc-error, #ef4444);
+	--rtpk-success: var(--rtc-success, #4ade80);
+	--rtpk-info: var(--rtc-info, #60a5fa);
 	--rtpk-placeholder: #a6a39c;
 	--rtpk-radius-card: 12px;
 	--rtpk-radius: 8px;
@@ -41,7 +41,25 @@
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-login-page,
+html[data-rt-theme="light"] .rtpk-login-page {
+	--rtpk-bg: var(--rtc-card, #ffffff);
+	--rtpk-bg-deep: #eeece7;
+	--rtpk-bg-hover: var(--rtc-raised, #eeece7);
+	--rtpk-bg-input: #ffffff;
+	--rtpk-text: var(--rtc-text, #1a1c20);
+	--rtpk-text-secondary: var(--rtc-text-2, #53565c);
+	--rtpk-text-muted: var(--rtc-muted, #686b71);
+	--rtpk-heading: var(--rtc-heading, #121316);
+	--rtpk-border: var(--rtc-line, #e3e0d9);
+	--rtpk-border-hover: var(--rtc-line-strong, #cdc9c1);
+	--rtpk-error: var(--rtc-error, #c4281c);
+	--rtpk-success: var(--rtc-success, #157f3c);
+	--rtpk-info: var(--rtc-info, #1e5fb8);
+	--rtpk-placeholder: #686b71;
+	--rtpk-accent-text: #8a5800;
+	--rtpk-accent-text-hover: #6f4700;
+}
+
 .rtpk-login-page.is-light {
 	--rtpk-bg: #ffffff;
 	--rtpk-bg-deep: #eeece7;
