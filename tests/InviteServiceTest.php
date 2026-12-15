@@ -113,7 +113,7 @@ final class InviteServiceTest extends TestCase {
 		$this->assertStringContainsString( '>Second perk</td>', $html );
 		$this->assertStringContainsString( 'color:#fba919;">&#8226;', $html, 'gold bullet' );
 		$this->assertStringContainsString( 'Not a list<br />', $html, 'mixed block stays a paragraph' );
-		$this->assertSame( 2, substr_count( $html, '<p style=' ) );
+		$this->assertSame( 2, substr_count( $html, '<p class="rtpk-t" style=' ) );
 
 		$default = $this->invites->render_email( $this->user, 'https://riviantrackr.test/x' )['html'];
 		$this->assertStringContainsString( 'Save tires and leave or edit your tire reviews', $default );
@@ -131,6 +131,22 @@ final class InviteServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<span[^>]*>RivianTrackr<\/span>/', $email['html'], 'site name stands in for the logo' );
 	}
 
+	public function test_light_email_switches_every_color_in_dark_mode(): void {
+		$html = $this->invites->render_email( $this->user, 'https://riviantrackr.test/x' )['html'];
+
+		$this->assertStringContainsString( '@media (prefers-color-scheme:dark){', $html );
+		$this->assertStringContainsString( '.rtpk-card{background:#16191e !important', $html, 'card goes dark' );
+		$this->assertStringContainsString( '.rtpk-h{color:#f6f4f0 !important}', $html, 'heading goes light' );
+		$this->assertStringContainsString( '.rtpk-t{color:#ece9e4 !important}', $html, 'body text goes light' );
+		$this->assertStringContainsString( '[data-ogsc] .rtpk-t{', $html, 'Outlook.com' );
+		$this->assertStringContainsString( '<td class="rtpk-card" style="background:#ffffff', $html );
+		$this->assertStringContainsString( '<h1 class="rtpk-h"', $html );
+		$this->assertStringContainsString( '<p class="rtpk-t"', $html );
+
+		$dark = $this->invites->render_email( $this->user, 'https://riviantrackr.test/x', [ 'theme' => 'dark' ] )['html'];
+		$this->assertStringNotContainsString( 'prefers-color-scheme', $dark, 'dark template needs no override' );
+	}
+
 	public function test_email_light_theme_and_logo_overrides(): void {
 		$GLOBALS['rtpk_test_attachments'][55] = 'https://riviantrackr.test/logo.png';
 
@@ -144,7 +160,7 @@ final class InviteServiceTest extends TestCase {
 		);
 		$this->assertStringContainsString( 'background:#ffffff', $email['html'] );
 		$this->assertStringContainsString( 'color:#1a1c20', $email['html'] );
-		$this->assertStringNotContainsString( '#16191e', $email['html'] );
+		$this->assertStringNotContainsString( 'background:#16191e;', $email['html'], 'dark card only in the dark-mode block' );
 		$this->assertStringContainsString( '<img src="https://riviantrackr.test/logo.png"', $email['html'] );
 		$this->assertStringContainsString( 'alt="RivianTrackr"', $email['html'] );
 	}
