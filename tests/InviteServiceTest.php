@@ -120,12 +120,12 @@ final class InviteServiceTest extends TestCase {
 		$this->assertSame( 4, substr_count( $default, '&#8226;' ), 'default message lists four benefits' );
 	}
 
-	public function test_email_defaults_to_dark_brand_palette_and_site_name_header(): void {
+	public function test_email_defaults_to_light_palette_and_site_name_header(): void {
 		$email = $this->invites->render_email( $this->user, 'https://riviantrackr.test/x' );
 
-		$this->assertStringContainsString( 'background:#121418', $email['html'], 'deep background' );
-		$this->assertStringContainsString( 'background:#16191e', $email['html'], 'card surface' );
-		$this->assertStringContainsString( 'color:#ece9e4', $email['html'], 'body text' );
+		$this->assertStringContainsString( 'background:#f6f5f2', $email['html'], 'paper background' );
+		$this->assertStringContainsString( 'background:#ffffff', $email['html'], 'card surface' );
+		$this->assertStringContainsString( 'color:#1a1c20', $email['html'], 'body text' );
 		$this->assertStringContainsString( 'color:#15130e', $email['html'], 'dark text on gold' );
 		$this->assertStringNotContainsString( '<img', $email['html'], 'no logo configured' );
 		$this->assertMatchesRegularExpression( '/<span[^>]*>RivianTrackr<\/span>/', $email['html'], 'site name stands in for the logo' );
@@ -199,7 +199,7 @@ final class InviteServiceTest extends TestCase {
 		$this->assertSame( '', $out['from_email'] );
 		$this->assertNotEmpty( $GLOBALS['rtpk_test_errors'], 'invalid from address reports a settings error' );
 		$this->assertSame( 4, $out['logo_id'] );
-		$this->assertSame( 'dark', $out['theme'] );
+		$this->assertSame( 'light', $out['theme'] );
 
 		$GLOBALS['rtpk_test_errors'] = [];
 		$out = $this->invites->sanitize(
@@ -280,5 +280,15 @@ final class InviteServiceTest extends TestCase {
 		update_option( InviteService::OPTION, [ 'magic_link' => false ] );
 		$this->invites->flush();
 		$this->assertFalse( $this->invites->magic_link_enabled() );
+	}
+
+	public function test_light_emails_flips_a_saved_dark_theme_once(): void {
+		$GLOBALS['rtpk_test_options'][ InviteService::OPTION ] = [ 'theme' => 'dark', 'subject' => 'Hi' ];
+		\RivianTrackr\Passkeys\Installer::light_emails();
+		$this->assertSame( [ 'theme' => 'light', 'subject' => 'Hi' ], $GLOBALS['rtpk_test_options'][ InviteService::OPTION ] );
+
+		unset( $GLOBALS['rtpk_test_options'][ InviteService::OPTION ] );
+		\RivianTrackr\Passkeys\Installer::light_emails();
+		$this->assertArrayNotHasKey( InviteService::OPTION, $GLOBALS['rtpk_test_options'] );
 	}
 }
