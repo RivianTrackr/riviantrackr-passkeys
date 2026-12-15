@@ -5,6 +5,11 @@ All notable changes to RivianTrackr Passkeys will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.17.5 - 2026-12-15
+
+### Fixed
+- **Emails in dark mode.** Apple Mail and iOS Mail in dark mode turned the white card of the light emails dark but left the text dark, so admin notices (Owner requests approvals), invitations, sign-up links, two-step and comment emails were unreadable. The template now carries a dark-mode block that switches the page, card, border, heading, text and link colors together to the ink and brass palette, also for Outlook.com. Light mail apps are unchanged.
+
 ## 1.17.4 - 2026-12-15
 
 ### Changed
