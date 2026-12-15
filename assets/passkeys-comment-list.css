@@ -27,6 +27,8 @@
 	color: var(--rtpk-c-text);
 	font-size: 15px;
 	line-height: 1.6;
+	--rtpk-c-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-c-focus: var(--rtc-focus, #fba919);
 }
 
 html[data-rt-theme="light"] .rtpk-comments {
@@ -43,10 +45,12 @@ html[data-rt-theme="light"] .rtpk-comments {
 	--rtpk-c-accent-text: var(--rtc-accent-text, #8a5800);
 	--rtpk-c-accent-text-hover: var(--rtc-accent-text-hover, #6f4700);
 	--rtpk-c-author-bg: color-mix(in srgb, #fba919 16%, #ffffff);
+	--rtpk-c-control: var(--rtc-control-line, #8a857b);
+	--rtpk-c-focus: var(--rtc-focus, #8a5800);
 }
 
 .rtpk-comments :focus-visible {
-	outline: 2px solid var(--rtpk-c-gold);
+	outline: 2px solid var(--rtpk-c-focus);
 	outline-offset: 2px;
 }
 
@@ -158,7 +162,7 @@ html[data-rt-theme="light"] .rtpk-comments {
 	width: 100%;
 	box-sizing: border-box;
 	margin: 0;
-	border: 1px solid var(--rtpk-c-line-strong);
+	border: 1px solid var(--rtpk-c-control);
 	border-radius: 8px;
 	background: var(--rtpk-c-input);
 	color: var(--rtpk-c-text);
@@ -189,9 +193,10 @@ html[data-rt-theme="light"] .rtpk-comments {
 #comments.rtpk-comments .comment-form textarea:focus,
 #comments.rtpk-comments .comment-form input[type="text"]:focus,
 #comments.rtpk-comments .comment-form input[type="email"]:focus {
-	outline: none;
-	border-color: var(--rtpk-c-gold);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--rtpk-c-gold) 25%, transparent);
+	outline: 2px solid var(--rtpk-c-focus);
+	outline-offset: 2px;
+	border-color: var(--rtpk-c-focus);
+	box-shadow: none;
 }
 
 #comments.rtpk-comments .rtpk-c-form__check label {
@@ -257,7 +262,7 @@ html[data-rt-theme="light"] .rtpk-comments {
 }
 
 #comments.rtpk-comments .rtpk-c-form__check input[type="checkbox"]:focus-visible {
-	outline: 2px solid var(--rtpk-c-gold);
+	outline: 2px solid var(--rtpk-c-focus);
 	outline-offset: 2px;
 }
 
