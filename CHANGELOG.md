@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.3] - 2026-12-15
+
+### Changed
+
+- **Plainer empty garage.** With no vehicles saved, My account says "Add the Rivian you drive." instead of "No vehicles yet. Add the Rivian you drive to get started."
+
 ## [1.17.2] - 2026-12-14
 
 ### Changed
