@@ -173,6 +173,37 @@ final class InviteService {
 		];
 	}
 
+	/**
+	 * Dark mode for the light template. The email says it supports dark
+	 * (color-scheme meta), so Apple Mail and iOS Mail darken its pure white
+	 * card on their own but keep the dark inline text, which leaves dark text
+	 * on a dark card. This block swaps every color to the dark palette
+	 * together where the app supports prefers-color-scheme, and for
+	 * Outlook.com through [data-ogsc]. Apps that ignore both (Gmail) show the
+	 * light email or invert all of it. The dark template needs none of this.
+	 *
+	 * @param array<string,string> $c The palette in use.
+	 */
+	public function dark_mode_css( array $c ): string {
+		if ( $c === $this->palette( 'dark' ) ) {
+			return '';
+		}
+		$d    = $this->palette( 'dark' );
+		$css  = ".rtpk-bg{background:{$d['bg']} !important}"
+			. ".rtpk-card{background:{$d['card']} !important;border-color:{$d['border']} !important}"
+			. ".rtpk-h{color:{$d['heading']} !important}"
+			. ".rtpk-t{color:{$d['text']} !important}"
+			. ".rtpk-s{color:{$d['secondary']} !important}"
+			. ".rtpk-m{color:{$d['muted']} !important}"
+			. ".rtpk-l{color:{$d['link']} !important}";
+		$ogsc = (string) preg_replace( '/(^|\})\./', '$1[data-ogsc] .', $css );
+
+		return '<style>:root{color-scheme:light dark;supported-color-schemes:light dark}'
+			. '@media (prefers-color-scheme:dark){' . $css . '}'
+			. $ogsc
+			. '</style>';
+	}
+
 	// ---- URLs ----------------------------------------------------------
 
 	/**
@@ -321,14 +352,14 @@ final class InviteService {
 				foreach ( $items as $item ) {
 					$html .= '<tr>'
 						. '<td valign="top" style="padding:0 10px 6px 2px;font-size:15px;line-height:1.6;color:' . $c['accent'] . ';">&#8226;</td>'
-						. '<td valign="top" style="padding:0 0 6px;font-size:15px;line-height:1.6;color:' . $c['text'] . ';">' . esc_html( $item ) . '</td>'
+						. '<td valign="top" class="rtpk-t" style="padding:0 0 6px;font-size:15px;line-height:1.6;color:' . $c['text'] . ';">' . esc_html( $item ) . '</td>'
 						. '</tr>';
 				}
 				$html .= '</table>';
 				continue;
 			}
 
-			$html .= '<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:' . $c['text'] . ';">' . nl2br( esc_html( $block ) ) . '</p>';
+			$html .= '<p class="rtpk-t" style="margin:0 0 16px;font-size:15px;line-height:1.6;color:' . $c['text'] . ';">' . nl2br( esc_html( $block ) ) . '</p>';
 		}
 
 		return $html;
@@ -387,7 +418,7 @@ final class InviteService {
 
 		$header = '' !== $logo
 			? '<img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $site ) . '" height="48" style="display:block;height:48px;width:auto;max-width:220px;border:0;">'
-			: '<span style="font-size:18px;font-weight:700;letter-spacing:-0.2px;color:' . $c['heading'] . ';">' . esc_html( $site ) . '</span>';
+			: '<span class="rtpk-h" style="font-size:18px;font-weight:700;letter-spacing:-0.2px;color:' . $c['heading'] . ';">' . esc_html( $site ) . '</span>';
 
 		$button_html = '';
 		if ( '' !== $link && '' !== $button ) {
@@ -398,31 +429,33 @@ final class InviteService {
 
 		$fallback_html = '';
 		if ( '' !== $link ) {
-			$fallback_html = '<p style="margin:0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">' . esc_html__( 'Button not working? Copy this link into your browser:', 'riviantrackr-passkeys' ) . '<br>'
-				. '<a href="' . esc_url( $link ) . '" style="color:' . $c['link'] . ';word-break:break-all;">' . esc_html( $link ) . '</a></p>';
+			$fallback_html = '<p class="rtpk-m" style="margin:0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">' . esc_html__( 'Button not working? Copy this link into your browser:', 'riviantrackr-passkeys' ) . '<br>'
+				. '<a href="' . esc_url( $link ) . '" class="rtpk-l" style="color:' . $c['link'] . ';word-break:break-all;">' . esc_html( $link ) . '</a></p>';
 		}
 
 		$footnote_html = '' !== $footnote
-			? '<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:' . $c['secondary'] . ';">' . esc_html( $footnote ) . '</p>'
+			? '<p class="rtpk-s" style="margin:0 0 10px;font-size:13px;line-height:1.5;color:' . $c['secondary'] . ';">' . esc_html( $footnote ) . '</p>'
 			: '';
 
 		$html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
 			. '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">'
-			. '<title>' . esc_html( $subject ) . '</title></head>'
-			. '<body style="margin:0;padding:0;background:' . $c['bg'] . ';font-family:' . $font . ';-webkit-font-smoothing:antialiased;">'
-			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' . $c['bg'] . ';"><tr><td align="center" style="padding:32px 16px;">'
+			. '<title>' . esc_html( $subject ) . '</title>'
+			. $this->dark_mode_css( $c )
+			. '</head>'
+			. '<body class="rtpk-bg" style="margin:0;padding:0;background:' . $c['bg'] . ';font-family:' . $font . ';-webkit-font-smoothing:antialiased;">'
+			. '<table role="presentation" class="rtpk-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' . $c['bg'] . ';"><tr><td align="center" style="padding:32px 16px;">'
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">'
 			. '<tr><td align="center" style="padding:0 0 20px;">' . $header . '</td></tr>'
-			. '<tr><td style="background:' . $c['card'] . ';border:1px solid ' . $c['border'] . ';border-radius:12px;padding:32px;">'
-			. '<h1 style="margin:0 0 16px;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.2px;color:' . $c['heading'] . ';">' . esc_html( $subject ) . '</h1>'
+			. '<tr><td class="rtpk-card" style="background:' . $c['card'] . ';border:1px solid ' . $c['border'] . ';border-radius:12px;padding:32px;">'
+			. '<h1 class="rtpk-h" style="margin:0 0 16px;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.2px;color:' . $c['heading'] . ';">' . esc_html( $subject ) . '</h1>'
 			. $body_html
 			. $button_html
 			. $footnote_html
 			. $fallback_html
 			. '</td></tr>'
-			. '<tr><td align="center" style="padding:20px 8px 0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">'
-			. '<a href="' . esc_url( $home ) . '" style="color:' . $c['muted'] . ';text-decoration:none;">' . esc_html( $site ) . '</a>'
-			. ( '' !== $unsub ? ' &middot; <a href="' . esc_url( $unsub ) . '" style="color:' . $c['muted'] . ';">' . esc_html__( 'Stop these emails', 'riviantrackr-passkeys' ) . '</a>' : '' )
+			. '<tr><td align="center" class="rtpk-m" style="padding:20px 8px 0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">'
+			. '<a href="' . esc_url( $home ) . '" class="rtpk-m" style="color:' . $c['muted'] . ';text-decoration:none;">' . esc_html( $site ) . '</a>'
+			. ( '' !== $unsub ? ' &middot; <a href="' . esc_url( $unsub ) . '" class="rtpk-m" style="color:' . $c['muted'] . ';">' . esc_html__( 'Stop these emails', 'riviantrackr-passkeys' ) . '</a>' : '' )
 			. '</td></tr>'
 			. '</table></td></tr></table></body></html>';
 
