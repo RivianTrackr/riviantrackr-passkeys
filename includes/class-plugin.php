@@ -116,6 +116,7 @@ final class Plugin {
 		$this->comments->register_hooks();
 		$this->two_step->register_hooks();
 		$this->comment_list->register_hooks();
+		( new Analytics() )->register_hooks();
 
 		if ( is_admin() ) {
 			$this->admin->register_hooks();
