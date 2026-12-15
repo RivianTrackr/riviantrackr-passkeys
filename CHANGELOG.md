@@ -5,6 +5,15 @@ All notable changes to RivianTrackr Passkeys will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.17.4 - 2026-12-15
+
+### Changed
+- **Clearer fields and focus.** Text fields on the sign-in, join, reset, account and passkey pages and the comment form use the site's control border (`--rtc-control-line`, 3:1 in both modes). Focus rings use `--rtc-focus` (brass in light, gold in dark), and a focused field gets a 2px ring instead of the gold glow. `.is-light` carries literal values.
+- **Colors from the site.** The account, sign-in, join, reset, setup, passkey manager, comment and garage styles read the site's `--rtc-*` tokens with the dark value as fallback, so a palette change on riviantrackr.com reaches them without a release. `.is-light` keeps its own values for pages without the site's color modes. The settings switch reads `--rtc-switch-on`.
+- **Light emails.** Invitations, sign-up links, two-step and the other branded emails default to the light palette, like the site. Sites that saved Dark are moved to Light once (DB version 5); picking Dark again under Users, Passkey invitations sticks.
+- **Create account header.** The intro is 16px with an 8px gap under the heading, and the heading tracks at -0.6px on phones.
+- Reply avatars' initials are 12px (were 11px), and the admin stat labels are in sentence case.
+
 ## [Unreleased]
 
 ## [1.17.3] - 2026-12-15

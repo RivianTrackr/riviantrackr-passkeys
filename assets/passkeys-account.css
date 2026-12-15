@@ -3,22 +3,22 @@
    Tabs sit in a left rail on desktop and become a stacked list under 600px. */
 .rtpk-account {
 	--rtpk-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	--rtpk-bg: #16191e;
+	--rtpk-bg: var(--rtc-card, #16191e);
 	--rtpk-bg-deep: #121418;
-	--rtpk-bg-hover: #1f2228;
+	--rtpk-bg-hover: var(--rtc-raised, #1f2228);
 	--rtpk-bg-input: #3a3e45;
-	--rtpk-text: #ece9e4;
-	--rtpk-text-secondary: #a6a39c;
-	--rtpk-text-muted: #8f8c85;
-	--rtpk-heading: #f6f4f0;
-	--rtpk-border: #3a3e45;
-	--rtpk-border-hover: #4e525a;
-	--rtpk-accent: #fba919;
-	--rtpk-accent-hover: #ffbe4a;
-	--rtpk-on-accent: #15130e;
-	--rtpk-error: #ef4444;
-	--rtpk-success: #4ade80;
-	--rtpk-info: #60a5fa;
+	--rtpk-text: var(--rtc-text, #ece9e4);
+	--rtpk-text-secondary: var(--rtc-text-2, #a6a39c);
+	--rtpk-text-muted: var(--rtc-muted, #8f8c85);
+	--rtpk-heading: var(--rtc-heading, #f6f4f0);
+	--rtpk-border: var(--rtc-line, #3a3e45);
+	--rtpk-border-hover: var(--rtc-line-strong, #4e525a);
+	--rtpk-accent: var(--rtc-gold, #fba919);
+	--rtpk-accent-hover: var(--rtc-gold-hover, #ffbe4a);
+	--rtpk-on-accent: var(--rtc-on-gold, #15130e);
+	--rtpk-error: var(--rtc-error, #ef4444);
+	--rtpk-success: var(--rtc-success, #4ade80);
+	--rtpk-info: var(--rtc-info, #60a5fa);
 	--rtpk-placeholder: #a6a39c;
 	--rtpk-star-empty: #2c2f34;
 	--rtpk-radius-card: 12px;
@@ -33,11 +33,35 @@
 	box-sizing: border-box;
 	--rtpk-accent-text: var(--rtpk-accent);
 	--rtpk-accent-text-hover: var(--rtpk-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-account,
+html[data-rt-theme="light"] .rtpk-account {
+	--rtpk-switch-on: var(--rtc-switch-on, #157f3c);
+	--rtpk-bg: var(--rtc-card, #ffffff);
+	--rtpk-bg-deep: #eeece7;
+	--rtpk-bg-hover: var(--rtc-raised, #eeece7);
+	--rtpk-bg-input: #ffffff;
+	--rtpk-text: var(--rtc-text, #1a1c20);
+	--rtpk-text-secondary: var(--rtc-text-2, #53565c);
+	--rtpk-text-muted: var(--rtc-muted, #686b71);
+	--rtpk-heading: var(--rtc-heading, #121316);
+	--rtpk-border: var(--rtc-line, #e3e0d9);
+	--rtpk-border-hover: var(--rtc-line-strong, #cdc9c1);
+	--rtpk-error: var(--rtc-error, #c4281c);
+	--rtpk-success: var(--rtc-success, #157f3c);
+	--rtpk-info: var(--rtc-info, #1e5fb8);
+	--rtpk-placeholder: #686b71;
+	--rtpk-star-empty: #d9d5cd;
+	--rtpk-accent-text: #8a5800;
+	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
+}
+
 .rtpk-account.is-light {
 	--rtpk-switch-on: #157f3c;
 	--rtpk-bg: #ffffff;
@@ -57,6 +81,8 @@ html[data-rt-theme="light"] .rtpk-account,
 	--rtpk-star-empty: #d9d5cd;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 
@@ -193,7 +219,7 @@ html[data-rt-theme="light"] .rtpk-account,
 }
 
 .rtpk-account .rtpk-account__tab:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -324,7 +350,7 @@ html[data-rt-theme="light"] .rtpk-account,
 }
 
 .rtpk-account__stat:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -430,7 +456,7 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account a.rtpk-ov__main:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 	border-radius: 4px;
 }
@@ -494,7 +520,7 @@ color: var(--rtpk-text-muted);
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 14px;
-	border: 1px solid var(--rtpk-border);
+	border: 1px solid var(--rtpk-control);
 	border-radius: var(--rtpk-radius);
 	background: var(--rtpk-bg-input);
 	color: var(--rtpk-text);
@@ -512,13 +538,14 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account__input:hover {
-	border-color: var(--rtpk-border-hover);
+	border-color: var(--rtpk-control);
 }
 
 .rtpk-account__input:focus {
-	outline: none;
-	border-color: var(--rtpk-accent);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--rtpk-accent) 25%, transparent);
+	outline: 2px solid var(--rtpk-focus);
+	outline-offset: 2px;
+	border-color: var(--rtpk-focus);
+	box-shadow: none;
 }
 
 .rtpk-account__textarea {
@@ -616,7 +643,7 @@ color: var(--rtpk-text-muted);
 }
 
 .rtpk-account .rtpk-btn:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -1039,7 +1066,7 @@ white-space: nowrap;
 }
 
 .rtpk-account__textbtn:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 	border-radius: 2px;
 }
@@ -1205,7 +1232,7 @@ white-space: nowrap;
 }
 
 .rtpk-account__upload:focus-within {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 
@@ -1625,7 +1652,7 @@ white-space: nowrap;
 }
 
 .rtpk-switch input:checked + .rtpk-switch__track {
-	background: var(--rtpk-switch-on, #34c759);
+	background: var(--rtpk-switch-on, var(--rtc-switch-on, #34c759));
 }
 
 .rtpk-switch input:checked + .rtpk-switch__track::after {
@@ -1633,7 +1660,7 @@ white-space: nowrap;
 }
 
 .rtpk-switch input:focus-visible + .rtpk-switch__track {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 

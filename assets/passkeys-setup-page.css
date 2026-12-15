@@ -4,17 +4,17 @@
    manager (passkeys-manage.css) is embedded without its own card chrome. */
 .rtpk-setup-page {
 	--rtpk-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	--rtpk-bg: #16191e;
+	--rtpk-bg: var(--rtc-card, #16191e);
 	--rtpk-bg-deep: #121418;
-	--rtpk-text: #ece9e4;
-	--rtpk-text-secondary: #a6a39c;
-	--rtpk-text-muted: #8f8c85;
-	--rtpk-heading: #f6f4f0;
-	--rtpk-border: #3a3e45;
-	--rtpk-accent: #fba919;
-	--rtpk-accent-hover: #ffbe4a;
-	--rtpk-on-accent: #15130e;
-	--rtpk-success: #4ade80;
+	--rtpk-text: var(--rtc-text, #ece9e4);
+	--rtpk-text-secondary: var(--rtc-text-2, #a6a39c);
+	--rtpk-text-muted: var(--rtc-muted, #8f8c85);
+	--rtpk-heading: var(--rtc-heading, #f6f4f0);
+	--rtpk-border: var(--rtc-line, #3a3e45);
+	--rtpk-accent: var(--rtc-gold, #fba919);
+	--rtpk-accent-hover: var(--rtc-gold-hover, #ffbe4a);
+	--rtpk-on-accent: var(--rtc-on-gold, #15130e);
+	--rtpk-success: var(--rtc-success, #4ade80);
 	--rtpk-radius-card: 12px;
 	--rtpk-radius: 8px;
 	max-width: 520px;
@@ -31,11 +31,27 @@
 	box-sizing: border-box;
 	--rtpk-accent-text: var(--rtpk-accent);
 	--rtpk-accent-text-hover: var(--rtpk-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-setup-page,
+html[data-rt-theme="light"] .rtpk-setup-page {
+	--rtpk-bg: var(--rtc-card, #ffffff);
+	--rtpk-bg-deep: #eeece7;
+	--rtpk-text: var(--rtc-text, #1a1c20);
+	--rtpk-text-secondary: var(--rtc-text-2, #53565c);
+	--rtpk-text-muted: var(--rtc-muted, #686b71);
+	--rtpk-heading: var(--rtc-heading, #121316);
+	--rtpk-border: var(--rtc-line, #e3e0d9);
+	--rtpk-success: var(--rtc-success, #157f3c);
+	--rtpk-accent-text: #8a5800;
+	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
+}
+
 .rtpk-setup-page.is-light {
 	--rtpk-bg: #ffffff;
 	--rtpk-bg-deep: #eeece7;
@@ -47,6 +63,8 @@ html[data-rt-theme="light"] .rtpk-setup-page,
 	--rtpk-success: #157f3c;
 	--rtpk-accent-text: #8a5800;
 	--rtpk-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 
@@ -171,7 +189,7 @@ html[data-rt-theme="light"] .rtpk-setup-page,
 }
 
 .rtpk-setup-page .rtpk-btn--primary:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtpk-focus);
 	outline-offset: 2px;
 }
 

@@ -4,14 +4,14 @@
    account. Dark "ink & brass" by default, `.is-light` for light backgrounds
    (riviantrackr_passkeys_comment_prompt_theme). */
 .rtpk-comment-cta {
-	--rtpk-cta-bg: #16191e;
+	--rtpk-cta-bg: var(--rtc-card, #16191e);
 	--rtpk-cta-bg-deep: #121418;
-	--rtpk-cta-text: #ece9e4;
-	--rtpk-cta-text-secondary: #a6a39c;
-	--rtpk-cta-border: #3a3e45;
-	--rtpk-cta-accent: #fba919;
-	--rtpk-cta-accent-hover: #ffbe4a;
-	--rtpk-cta-on-accent: #15130e;
+	--rtpk-cta-text: var(--rtc-text, #ece9e4);
+	--rtpk-cta-text-secondary: var(--rtc-text-2, #a6a39c);
+	--rtpk-cta-border: var(--rtc-line, #3a3e45);
+	--rtpk-cta-accent: var(--rtc-gold, #fba919);
+	--rtpk-cta-accent-hover: var(--rtc-gold-hover, #ffbe4a);
+	--rtpk-cta-on-accent: var(--rtc-on-gold, #15130e);
 	display: flex;
 	align-items: center;
 	gap: 16px;
@@ -29,11 +29,24 @@
 	box-sizing: border-box;
 	--rtpk-cta-accent-text: var(--rtpk-cta-accent);
 	--rtpk-cta-accent-text-hover: var(--rtpk-cta-accent-hover);
+	--rtpk-control: var(--rtc-control-line, #6b6f77);
+	--rtpk-focus: var(--rtc-focus, #fba919);
 }
 
 /* Site light mode: RivianTrackr's color modes set data-rt-theme="light" on <html>.
    Gold stays the fill for buttons, and brass carries it wherever it is text. */
-html[data-rt-theme="light"] .rtpk-comment-cta,
+html[data-rt-theme="light"] .rtpk-comment-cta {
+	--rtpk-cta-bg: var(--rtc-card, #ffffff);
+	--rtpk-cta-bg-deep: #eeece7;
+	--rtpk-cta-text: var(--rtc-text, #1a1c20);
+	--rtpk-cta-text-secondary: var(--rtc-text-2, #53565c);
+	--rtpk-cta-border: var(--rtc-line, #e3e0d9);
+	--rtpk-cta-accent-text: #8a5800;
+	--rtpk-cta-accent-text-hover: #6f4700;
+	--rtpk-control: var(--rtc-control-line, #8a857b);
+	--rtpk-focus: var(--rtc-focus, #8a5800);
+}
+
 .rtpk-comment-cta.is-light {
 	--rtpk-cta-bg: #ffffff;
 	--rtpk-cta-bg-deep: #eeece7;
@@ -42,6 +55,8 @@ html[data-rt-theme="light"] .rtpk-comment-cta,
 	--rtpk-cta-border: #e3e0d9;
 	--rtpk-cta-accent-text: #8a5800;
 	--rtpk-cta-accent-text-hover: #6f4700;
+	--rtpk-control: #8a857b;
+	--rtpk-focus: #8a5800;
 }
 
 /* Inside the form the theme spaces the rows itself (Blocksy's grid gap, or
