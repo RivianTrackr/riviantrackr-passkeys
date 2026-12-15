@@ -750,7 +750,7 @@ final class AccountPage {
 
 		<div class="rtpk-garage" data-rtpk-garage>
 			<ul class="rtpk-account__list rtpk-garage__list" data-rtpk-garage-list></ul>
-			<p class="rtpk-account__empty" data-rtpk-garage-empty hidden><?php esc_html_e( 'No vehicles yet. Add the Rivian you drive to get started.', 'riviantrackr-passkeys' ); ?></p>
+			<p class="rtpk-account__empty" data-rtpk-garage-empty hidden><?php esc_html_e( 'Add the Rivian you drive.', 'riviantrackr-passkeys' ); ?></p>
 
 			<div class="rtpk-account__actions rtpk-garage__add">
 				<button type="button" class="rtpk-btn rtpk-btn--primary" data-rtpk-garage-add><?php esc_html_e( 'Add a vehicle', 'riviantrackr-passkeys' ); ?></button>
