@@ -52,7 +52,7 @@ final class Analytics {
 	 * The footer script: fire once when the cookie is there, then clear it.
 	 */
 	public static function script_js(): string {
-		return "(function(){if(!/(?:^|; )" . self::COOKIE . "=/.test(document.cookie)){return;}document.cookie='" . self::COOKIE . "=; Max-Age=0; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');if(typeof window.gtag==='function'){window.gtag('event','" . self::EVENT . "',{method:'email'});}})();";
+		return '(function(){if(!/(?:^|; )' . self::COOKIE . "=/.test(document.cookie)){return;}document.cookie='" . self::COOKIE . "=; Max-Age=0; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');if(typeof window.gtag==='function'){window.gtag('event','" . self::EVENT . "',{method:'email'});}})();";
 	}
 
 	public function script(): void {
