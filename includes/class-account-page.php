@@ -513,6 +513,7 @@ final class AccountPage {
 		$since    = $user->user_registered ? date_i18n( (string) get_option( 'date_format' ), strtotime( (string) $user->user_registered ) ) : '';
 		$stats    = Overview::normalize_stats( apply_filters( 'riviantrackr_passkeys_overview_stats', Overview::own_stats( $user, $tabs ), $user ), $tabs );
 		$activity = Overview::normalize_activity( apply_filters( 'riviantrackr_passkeys_overview_activity', Overview::own_activity( $user, $tabs ), $user ) );
+		$hints    = Overview::normalize_hints( apply_filters( 'riviantrackr_passkeys_overview_hints', Overview::hints( $stats, $tabs, $lists ), $user ) );
 		$now      = time();
 		$zone     = wp_timezone_string();
 
@@ -524,6 +525,20 @@ final class AccountPage {
 				<?php
 				/* translators: %s: date */
 				echo esc_html( sprintf( __( 'Member since %s', 'riviantrackr-passkeys' ), $since ) );
+				?>
+			</p>
+		<?php endif; ?>
+
+		<?php if ( [] !== $hints ) : ?>
+			<p class="rtpk-account__block rtpk-ov-hint" data-rtpk-hints>
+				<?php
+				$parts = [];
+				foreach ( $hints as $hint ) {
+					$link    = '<a href="' . esc_url( $hint['url'] ) . '">' . esc_html( $hint['link'] ) . '</a>';
+					$parts[] = '' !== $hint['lead'] ? esc_html( $hint['lead'] ) . ' ' . $link : $link;
+				}
+				/* translators: %s: links such as "review your tires, vote on owner requests or try the delivery checklist" */
+				printf( esc_html__( 'While you’re here, %s.', 'riviantrackr-passkeys' ), Overview::join_hints( $parts ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Parts escaped above.
 				?>
 			</p>
 		<?php endif; ?>
