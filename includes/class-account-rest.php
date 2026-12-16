@@ -142,6 +142,15 @@ final class AccountRest {
 		);
 		register_rest_route(
 			$ns,
+			'/account/hints/hide',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'hide_hints' ],
+				'permission_callback' => $auth,
+			]
+		);
+		register_rest_route(
+			$ns,
 			'/account/reviews/(?P<tire_id>[A-Za-z0-9_-]+)',
 			[
 				'methods'             => 'DELETE',
@@ -237,6 +246,16 @@ final class AccountRest {
 				],
 			]
 		);
+	}
+
+	/**
+	 * POST account/hints/hide: hide the Overview's "While you're here" line.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public function hide_hints() {
+		Overview::hide_hints( get_current_user_id() );
+		return rest_ensure_response( [ 'success' => true ] );
 	}
 
 	/**

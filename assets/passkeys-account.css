@@ -488,6 +488,89 @@ color: var(--rtpk-text-muted);
 	color: var(--rtpk-text-muted);
 }
 
+/* Overview: "While you're here" links, the Notice look from the design system. */
+.rtpk-ov-hint {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+	padding: 12px 6px 12px 14px;
+	border: 1px solid var(--rtc-callout-line, rgba(251, 169, 25, 0.4));
+	border-radius: var(--rtpk-radius-card);
+	background: var(--rtc-callout-bg, #26231e);
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--rtpk-text);
+	text-wrap: pretty;
+}
+
+.rtpk-ov-hint[hidden] {
+	display: none;
+}
+
+.rtpk-ov-hint__text {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 1px 0;
+}
+
+/* Close: an 18px mark in a 40px tap area that hangs into the padding. */
+.rtpk-account .rtpk-ov-hint__hide {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin: -9px -2px -9px 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--rtpk-radius);
+	background: transparent;
+	color: var(--rtpk-text-muted);
+	cursor: pointer;
+	transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.rtpk-account .rtpk-ov-hint__hide:hover {
+	color: var(--rtpk-heading);
+}
+
+.rtpk-account .rtpk-ov-hint__hide:focus-visible {
+	outline: 2px solid var(--rtpk-focus);
+	outline-offset: -2px;
+}
+
+.rtpk-ov-hint__hide .rtpk-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.rtpk-account.is-light .rtpk-ov-hint {
+	border-color: rgba(251, 169, 25, 0.4);
+	background: #fff9ef;
+}
+
+html[data-rt-theme="light"] .rtpk-ov-hint {
+	background: var(--rtc-callout-bg, #fff9ef);
+}
+
+.rtpk-account .rtpk-ov-hint a {
+	color: var(--rtpk-heading);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--rtpk-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+	transition: text-decoration-color 0.15s ease;
+}
+
+.rtpk-account .rtpk-ov-hint a:hover {
+	color: var(--rtpk-heading);
+	text-decoration-color: var(--rtpk-heading);
+}
+
 .rtpk-ov-nudge .rtpk-account__desc {
 	margin-bottom: 0;
 }

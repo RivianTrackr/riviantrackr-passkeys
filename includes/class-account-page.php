@@ -513,6 +513,7 @@ final class AccountPage {
 		$since    = $user->user_registered ? date_i18n( (string) get_option( 'date_format' ), strtotime( (string) $user->user_registered ) ) : '';
 		$stats    = Overview::normalize_stats( apply_filters( 'riviantrackr_passkeys_overview_stats', Overview::own_stats( $user, $tabs ), $user ), $tabs );
 		$activity = Overview::normalize_activity( apply_filters( 'riviantrackr_passkeys_overview_activity', Overview::own_activity( $user, $tabs ), $user ) );
+		$hints    = Overview::hints_hidden( $user->ID ) ? [] : Overview::normalize_hints( apply_filters( 'riviantrackr_passkeys_overview_hints', Overview::hints( $stats, $tabs, $lists ), $user ) );
 		$now      = time();
 		$zone     = wp_timezone_string();
 
@@ -526,6 +527,23 @@ final class AccountPage {
 				echo esc_html( sprintf( __( 'Member since %s', 'riviantrackr-passkeys' ), $since ) );
 				?>
 			</p>
+		<?php endif; ?>
+
+		<?php if ( [] !== $hints ) : ?>
+			<div class="rtpk-account__block rtpk-ov-hint" data-rtpk-hints>
+				<p class="rtpk-ov-hint__text">
+					<?php
+					$parts = [];
+					foreach ( $hints as $hint ) {
+						$link    = '<a href="' . esc_url( $hint['url'] ) . '">' . esc_html( $hint['link'] ) . '</a>';
+						$parts[] = '' !== $hint['lead'] ? esc_html( $hint['lead'] ) . ' ' . $link : $link;
+					}
+					/* translators: %s: links such as "review your tires, vote on owner requests or try the delivery checklist" */
+					printf( esc_html__( 'While you’re here, %s.', 'riviantrackr-passkeys' ), Overview::join_hints( $parts ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Parts escaped above.
+					?>
+				</p>
+				<button type="button" class="rtpk-ov-hint__hide" data-rtpk-hints-hide aria-label="<?php esc_attr_e( 'Hide these suggestions', 'riviantrackr-passkeys' ); ?>"><?php echo self::icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG. ?></button>
+			</div>
 		<?php endif; ?>
 
 		<?php if ( 0 === $passkeys && in_array( 'security', $tabs, true ) ) : ?>
@@ -1407,6 +1425,7 @@ final class AccountPage {
 			'folder'  => '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M12 11v5"/><path d="m9.5 13.5 2.5 2.5 2.5-2.5"/>',
 			'logout'  => '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
 			'chevron' => '<path d="m9 6 6 6-6 6"/>',
+			'close'   => '<path d="M6 6l12 12M18 6 6 18"/>',
 			'car'     => '<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M3.5 16.5h17"/><path d="M5 12h14"/><path d="M6.5 16.5V19M17.5 16.5V19"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>',
 			'check'   => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
 			'tire'    => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>',

@@ -310,6 +310,20 @@
 			});
 		});
 
+		/* ------------------------------------------- overview hints */
+
+		var hintsHide = root.querySelector('[data-rtpk-hints-hide]');
+		if (hintsHide) {
+			hintsHide.addEventListener('click', function () {
+				var box = hintsHide.closest('[data-rtpk-hints]');
+				box.hidden = true;
+				api('account/hints/hide', {}).catch(function (err) {
+					box.hidden = false;
+					showMsg(msg, describe(err), 'error');
+				});
+			});
+		}
+
 		/* ------------------------------------------------- your data */
 
 		var exportBtn = root.querySelector('[data-rtpk-export-data]');
