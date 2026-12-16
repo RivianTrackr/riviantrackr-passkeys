@@ -27,7 +27,9 @@ final class Overview {
 	public const STATS_FILTER    = 'riviantrackr_passkeys_overview_stats';
 	public const ACTIVITY_FILTER = 'riviantrackr_passkeys_overview_activity';
 	public const HINTS_FILTER    = 'riviantrackr_passkeys_overview_hints';
-	public const ACTIVITY_MAX    = 5;
+	/** User meta: when the member hid the "While you're here" line. */
+	public const HINTS_HIDDEN_META = 'riviantrackr_passkeys_hints_hidden';
+	public const ACTIVITY_MAX      = 5;
 
 	/**
 	 * A garage vehicle as one row: the nickname (or year and model) as the
@@ -205,6 +207,16 @@ final class Overview {
 			];
 		}
 		return $out;
+	}
+
+	/** Whether the member hid the "While you're here" line. */
+	public static function hints_hidden( int $user_id ): bool {
+		return (int) get_user_meta( $user_id, self::HINTS_HIDDEN_META, true ) > 0;
+	}
+
+	/** Hides the "While you're here" line for good, on every device. */
+	public static function hide_hints( int $user_id, ?int $now = null ): void {
+		update_user_meta( $user_id, self::HINTS_HIDDEN_META, $now ?? time() );
 	}
 
 	/**

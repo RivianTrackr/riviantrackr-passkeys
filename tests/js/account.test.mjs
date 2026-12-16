@@ -276,3 +276,23 @@ test('a deletion that becomes an erasure request stays on the page', async () =>
 	assert.equal(form.querySelector('[data-rtpk-form-msg]').textContent, 'The owner will review it.');
 	assert.equal(form.querySelector('[type="submit"]').disabled, true);
 });
+
+test('hiding the overview hints hides the line and saves it, and puts it back on failure', async () => {
+	const hints = '<div data-rtpk-hints><p>While you’re here…</p><button type="button" data-rtpk-hints-hide>×</button></div>';
+	const withHints = markup().replace('<a data-rtpk-goto="security" href="#security">Passkeys</a>', hints);
+
+	let fetch = mockFetch({ 'POST account/hints/hide': { success: true } });
+	let { document } = page(withHints, ['passkeys-account'], { fetch, globals });
+	document.querySelector('[data-rtpk-hints-hide]').click();
+	assert.equal(document.querySelector('[data-rtpk-hints]').hidden, true, 'hidden at once');
+	await flush();
+	assert.equal(fetch.calls[0].path, 'account/hints/hide');
+	assert.equal(document.querySelector('[data-rtpk-hints]').hidden, true);
+
+	fetch = mockFetch({ 'POST account/hints/hide': { status: 500, body: { code: 'x', message: 'Nope' } } });
+	({ document } = page(withHints, ['passkeys-account'], { fetch, globals }));
+	document.querySelector('[data-rtpk-hints-hide]').click();
+	await flush();
+	assert.equal(document.querySelector('[data-rtpk-hints]').hidden, false, 'back after an error');
+	assert.equal(document.querySelector('[data-rtpk-msg]').textContent, 'Nope');
+});
