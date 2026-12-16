@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 1.19.0 - 2026-12-16
 
 ### Added
-- **"While you're here" on the account Overview.** One line at the top of the Overview tab points members to the tire guide to review their tires, to Owner requests to vote, and to the delivery checklist. Each link drops out once it no longer applies: tires after the member's first review, requests after their first vote, the checklist once they start one. When all three are done the line goes away. A link shows only when its plugin is on (its count is on the page). Styled as the design system's Notice. Filter `riviantrackr_passkeys_overview_hints` changes the links.
+- **"While you're here" on the account Overview.** One line at the top of the Overview tab points members to the tire guide to review their tires, to Owner requests to vote, and to the delivery checklist. Each link drops out once it no longer applies: tires after the member's first review, requests after their first vote, the checklist once they start one. When all three are done the line goes away. A link shows only when its plugin is on (its count is on the page). Styled as the design system's Notice. A close button (40px tap area) hides the line for good on every device: it saves `riviantrackr_passkeys_hints_hidden` user meta through REST `POST account/hints/hide`, and the line comes back if the save fails. Filter `riviantrackr_passkeys_overview_hints` changes the links.
 
 ## 1.18.0 - 2026-12-15
 

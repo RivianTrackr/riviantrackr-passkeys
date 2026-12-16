@@ -107,4 +107,12 @@ final class OverviewTest extends TestCase {
 		$this->assertSame( 'a or b', Overview::join_hints( [ 'a', 'b' ] ) );
 		$this->assertSame( 'a, b or c', Overview::join_hints( [ 'a', 'b', 'c' ] ) );
 	}
+
+	public function test_hints_hide_for_good(): void {
+		rtpk_test_reset();
+		$this->assertFalse( Overview::hints_hidden( 7 ) );
+		Overview::hide_hints( 7, 1765850000 );
+		$this->assertTrue( Overview::hints_hidden( 7 ) );
+		$this->assertFalse( Overview::hints_hidden( 8 ), 'only that member' );
+	}
 }
