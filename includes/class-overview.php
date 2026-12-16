@@ -18,11 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     tab on the page or the stat is dropped.
  *   riviantrackr_passkeys_overview_activity — [ verb, title, url, meta, time ]
  *     `time` is a Unix timestamp. The newest few are shown.
+ *
+ * A third, riviantrackr_passkeys_overview_hints, gets the "While you're here"
+ * links ([ id, lead, link, url ]) before they are joined into one sentence.
  */
 final class Overview {
 
 	public const STATS_FILTER    = 'riviantrackr_passkeys_overview_stats';
 	public const ACTIVITY_FILTER = 'riviantrackr_passkeys_overview_activity';
+	public const HINTS_FILTER    = 'riviantrackr_passkeys_overview_hints';
 	public const ACTIVITY_MAX    = 5;
 
 	/**
@@ -156,6 +160,89 @@ final class Overview {
 		}
 		usort( $out, static fn( array $a, array $b ): int => [ $b['time'], $a['i'] ] <=> [ $a['time'], $b['i'] ] );
 		return array_map( static fn( array $s ): array => array_diff_key( $s, [ 'i' => 0 ] ), array_slice( $out, 0, max( 0, $limit ) ) );
+	}
+
+	/**
+	 * The "While you're here" links that still apply: review your tires
+	 * until the first review, owner requests until the first vote, the
+	 * delivery checklist until a checklist is started. A link shows only
+	 * when its count is on the page (the plugin behind it is on). Pure
+	 * apart from home_url().
+	 *
+	 * @param array<int,array{tab:string,value:string}> $stats Overview::normalize_stats().
+	 * @param string[]                                  $tabs  Tab ids on the page.
+	 * @param array<string,mixed>                       $lists Checklists::stored().
+	 * @return array<int,array{id:string,lead:string,link:string,url:string}>
+	 */
+	public static function hints( array $stats, array $tabs, array $lists ): array {
+		$counts = [];
+		foreach ( $stats as $stat ) {
+			$counts[ (string) $stat['tab'] ] = (int) preg_replace( '/\D/', '', (string) $stat['value'] );
+		}
+		$out = [];
+		if ( 0 === ( $counts['reviews'] ?? null ) ) {
+			$out[] = [
+				'id'   => 'reviews',
+				'lead' => '',
+				'link' => __( 'review your tires', 'riviantrackr-passkeys' ),
+				'url'  => home_url( '/rivian-tire-guide/' ),
+			];
+		}
+		if ( 0 === ( $counts['requests'] ?? null ) ) {
+			$out[] = [
+				'id'   => 'requests',
+				'lead' => __( 'vote on', 'riviantrackr-passkeys' ),
+				'link' => __( 'owner requests', 'riviantrackr-passkeys' ),
+				'url'  => home_url( '/requests/' ),
+			];
+		}
+		if ( in_array( 'checklists', $tabs, true ) && [] === $lists ) {
+			$out[] = [
+				'id'   => 'checklist',
+				'lead' => __( 'try the', 'riviantrackr-passkeys' ),
+				'link' => __( 'delivery checklist', 'riviantrackr-passkeys' ),
+				'url'  => home_url( '/delivery-checklist/' ),
+			];
+		}
+		return $out;
+	}
+
+	/**
+	 * Hints with a link and a URL, at most three. Pure.
+	 *
+	 * @param mixed $hints Filtered hints.
+	 * @return array<int,array{id:string,lead:string,link:string,url:string}>
+	 */
+	public static function normalize_hints( $hints ): array {
+		$out = [];
+		foreach ( is_array( $hints ) ? $hints : [] as $hint ) {
+			if ( ! is_array( $hint ) || '' === (string) ( $hint['link'] ?? '' ) || '' === (string) ( $hint['url'] ?? '' ) ) {
+				continue;
+			}
+			$out[] = [
+				'id'   => (string) ( $hint['id'] ?? '' ),
+				'lead' => (string) ( $hint['lead'] ?? '' ),
+				'link' => (string) $hint['link'],
+				'url'  => (string) $hint['url'],
+			];
+		}
+		return array_slice( $out, 0, 3 );
+	}
+
+	/**
+	 * Joins escaped hint parts into a list: "a", "a or b", "a, b or c". Pure
+	 * apart from translation. The result is HTML.
+	 *
+	 * @param string[] $parts Escaped HTML parts.
+	 */
+	public static function join_hints( array $parts ): string {
+		$parts = array_values( $parts );
+		if ( count( $parts ) < 2 ) {
+			return (string) ( $parts[0] ?? '' );
+		}
+		$last = array_pop( $parts );
+		/* translators: 1: earlier items joined by commas, 2: the last item */
+		return sprintf( esc_html__( '%1$s or %2$s', 'riviantrackr-passkeys' ), implode( ', ', $parts ), $last );
 	}
 
 	// ---- data -----------------------------------------------------------

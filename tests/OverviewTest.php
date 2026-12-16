@@ -69,4 +69,42 @@ final class OverviewTest extends TestCase {
 		$this->assertSame( [ 'T9', 'T8', 'T7', 'T5', 'T3' ], array_column( $out, 'title' ) );
 		$this->assertSame( '', $out[0]['url'] );
 	}
+
+	public function test_hints_drop_once_done(): void {
+		$tabs  = [ 'overview', 'checklists', 'reviews', 'requests' ];
+		$stats = [
+			[ 'tab' => 'comments', 'value' => '24' ],
+			[ 'tab' => 'requests', 'value' => '0' ],
+			[ 'tab' => 'reviews', 'value' => '0' ],
+		];
+		$this->assertSame( [ 'reviews', 'requests', 'checklist' ], array_column( Overview::hints( $stats, $tabs, [] ), 'id' ), 'new member sees all three' );
+
+		$stats[1]['value'] = '1,204';
+		$stats[2]['value'] = '2';
+		$this->assertSame( [ 'checklist' ], array_column( Overview::hints( $stats, $tabs, [] ), 'id' ), 'voted and reviewed' );
+		$this->assertSame( [], Overview::hints( $stats, $tabs, [ 'delivery' => [ 'items' => [] ] ] ), 'checklist started' );
+
+		$hints = Overview::hints( [ [ 'tab' => 'comments', 'value' => '0' ] ], [ 'overview' ], [] );
+		$this->assertSame( [], $hints, 'no tire guide, requests board or checklists tab: nothing to suggest' );
+	}
+
+	public function test_hints_normalize_and_join(): void {
+		$hints = Overview::normalize_hints(
+			[
+				[ 'id' => 'a', 'link' => 'one', 'url' => '/1/' ],
+				[ 'id' => 'b', 'link' => '', 'url' => '/2/' ],
+				'junk',
+				[ 'id' => 'c', 'lead' => 'try', 'link' => 'two', 'url' => '/3/' ],
+				[ 'link' => 'three', 'url' => '/4/' ],
+				[ 'link' => 'four', 'url' => '/5/' ],
+			]
+		);
+		$this->assertSame( [ 'one', 'two', 'three' ], array_column( $hints, 'link' ), 'bad rows dropped, at most three' );
+		$this->assertSame( 'try', $hints[1]['lead'] );
+
+		$this->assertSame( '', Overview::join_hints( [] ) );
+		$this->assertSame( 'a', Overview::join_hints( [ 'a' ] ) );
+		$this->assertSame( 'a or b', Overview::join_hints( [ 'a', 'b' ] ) );
+		$this->assertSame( 'a, b or c', Overview::join_hints( [ 'a', 'b', 'c' ] ) );
+	}
 }

@@ -488,6 +488,43 @@ color: var(--rtpk-text-muted);
 	color: var(--rtpk-text-muted);
 }
 
+/* Overview: "While you're here" links, the Notice look from the design system. */
+.rtpk-ov-hint {
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--rtc-callout-line, rgba(251, 169, 25, 0.4));
+	border-radius: var(--rtpk-radius-card);
+	background: var(--rtc-callout-bg, #26231e);
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--rtpk-text);
+	text-wrap: pretty;
+}
+
+.rtpk-account.is-light .rtpk-ov-hint {
+	border-color: rgba(251, 169, 25, 0.4);
+	background: #fff9ef;
+}
+
+html[data-rt-theme="light"] .rtpk-ov-hint {
+	background: var(--rtc-callout-bg, #fff9ef);
+}
+
+.rtpk-account .rtpk-ov-hint a {
+	color: var(--rtpk-heading);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--rtpk-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+	transition: text-decoration-color 0.15s ease;
+}
+
+.rtpk-account .rtpk-ov-hint a:hover {
+	color: var(--rtpk-heading);
+	text-decoration-color: var(--rtpk-heading);
+}
+
 .rtpk-ov-nudge .rtpk-account__desc {
 	margin-bottom: 0;
 }
