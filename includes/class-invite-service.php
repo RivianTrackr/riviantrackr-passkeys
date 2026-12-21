@@ -400,7 +400,9 @@ final class InviteService {
 	 * @param array<string,mixed> $args     subject, body (plain text), link, button, footnote, and optionally:
 	 *                                       unsubscribe (a URL shown as "Stop these emails" under the card),
 	 *                                       manage + manage_url (another footer link before it),
-	 *                                       dateline (a small date under the heading),
+	 *                                       kicker (a short line above the heading naming what the email is about),
+	 *                                       dateline (a small date above the heading),
+	 *                                       footer (a line under the card, before the links),
 	 *                                       body_html (callable( array $palette ): string, escaped HTML drawn in place of body),
 	 *                                       fallback (false leaves out the "Button not working?" link).
 	 * @param array|null          $template Optional overrides: logo_id, theme.
@@ -419,6 +421,7 @@ final class InviteService {
 		// An extra footer link before "Stop these emails", like "Switch to weekly".
 		$manage     = (string) ( $args['manage'] ?? '' );
 		$manage_url = (string) ( $args['manage_url'] ?? '' );
+		$footer     = (string) ( $args['footer'] ?? '' );
 		$site       = (string) get_bloginfo( 'name' );
 		$home       = home_url( '/' );
 		$font       = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
@@ -427,10 +430,16 @@ final class InviteService {
 		// from the palette and escapes it; `body` stays the plain-text version.
 		$draw      = $args['body_html'] ?? null;
 		$body_html = is_callable( $draw ) ? (string) $draw( $c ) : $this->body_to_html( $body, $c );
-		$dateline  = (string) ( $args['dateline'] ?? '' );
-		$date_html = '' !== $dateline
-			? '<p class="rtpk-m" style="margin:-10px 0 16px;font-family:ui-monospace,\'SF Mono\',Menlo,Consolas,monospace;font-size:12px;line-height:1.4;color:' . $c['muted'] . ';">' . esc_html( $dateline ) . '</p>'
-			: '';
+		// Above the heading: what the email is about, then its date.
+		$kicker   = (string) ( $args['kicker'] ?? '' );
+		$dateline = (string) ( $args['dateline'] ?? '' );
+		$top_html = '';
+		if ( '' !== $kicker ) {
+			$top_html .= '<p class="rtpk-s" style="margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.4;color:' . $c['secondary'] . ';">' . esc_html( $kicker ) . '</p>';
+		}
+		if ( '' !== $dateline ) {
+			$top_html .= '<p class="rtpk-m" style="margin:0 0 12px;font-family:ui-monospace,\'SF Mono\',Menlo,Consolas,monospace;font-size:12px;line-height:1.4;color:' . $c['muted'] . ';">' . esc_html( $dateline ) . '</p>';
+		}
 
 		$header = '' !== $logo
 			? '<img src="' . esc_url( $logo ) . '" alt="' . esc_attr( $site ) . '" height="48" style="display:block;height:48px;width:auto;max-width:220px;border:0;">'
@@ -438,7 +447,8 @@ final class InviteService {
 
 		$button_html = '';
 		if ( '' !== $link && '' !== $button ) {
-			$button_html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr><td style="border-radius:8px;background:' . $c['accent'] . ';">'
+			$after       = '' !== $footnote || false !== ( $args['fallback'] ?? true ) ? '20px' : '0';
+			$button_html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 ' . $after . ';"><tr><td style="border-radius:8px;background:' . $c['accent'] . ';">'
 				. '<a href="' . esc_url( $link ) . '" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;line-height:1.2;color:' . $c['on_accent'] . ';text-decoration:none;border-radius:8px;">' . esc_html( $button ) . '</a>'
 				. '</td></tr></table>';
 		}
@@ -463,14 +473,15 @@ final class InviteService {
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">'
 			. '<tr><td align="center" style="padding:0 0 20px;">' . $header . '</td></tr>'
 			. '<tr><td class="rtpk-card" style="background:' . $c['card'] . ';border:1px solid ' . $c['border'] . ';border-radius:12px;padding:32px;">'
+			. $top_html
 			. '<h1 class="rtpk-h" style="margin:0 0 16px;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.2px;color:' . $c['heading'] . ';">' . esc_html( $subject ) . '</h1>'
-			. $date_html
 			. $body_html
 			. $button_html
 			. $footnote_html
 			. $fallback_html
 			. '</td></tr>'
 			. '<tr><td align="center" class="rtpk-m" style="padding:20px 8px 0;font-size:12px;line-height:1.5;color:' . $c['muted'] . ';">'
+			. ( '' !== $footer ? esc_html( $footer ) . '<br>' : '' )
 			. '<a href="' . esc_url( $home ) . '" class="rtpk-m" style="color:' . $c['muted'] . ';text-decoration:none;">' . esc_html( $site ) . '</a>'
 			. ( '' !== $manage_url && '' !== $manage ? ' &middot; <a href="' . esc_url( $manage_url ) . '" class="rtpk-m" style="color:' . $c['muted'] . ';">' . esc_html( $manage ) . '</a>' : '' )
 			. ( '' !== $unsub ? ' &middot; <a href="' . esc_url( $unsub ) . '" class="rtpk-m" style="color:' . $c['muted'] . ';">' . esc_html__( 'Stop these emails', 'riviantrackr-passkeys' ) . '</a>' : '' )

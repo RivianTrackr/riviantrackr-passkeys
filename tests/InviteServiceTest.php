@@ -110,6 +110,8 @@ final class InviteServiceTest extends TestCase {
 			'body'        => 'Plain version',
 			'body_html'   => static fn( array $c ): string => '<p class="rtpk-h" style="color:' . $c['heading'] . '">Drawn</p>',
 			'dateline'    => 'Dec 14 to 20',
+			'kicker'      => 'Owner requests board',
+			'footer'      => 'Sent on Mondays.',
 			'link'        => 'https://riviantrackr.test/requests/',
 			'button'      => 'Open the board',
 			'fallback'    => false,
@@ -123,6 +125,11 @@ final class InviteServiceTest extends TestCase {
 		$this->assertStringContainsString( 'Plain version', $mail['text'] );
 		$this->assertStringContainsString( '>Dec 14 to 20</p>', $mail['html'] );
 		$this->assertStringNotContainsString( 'Button not working', $mail['html'] );
+		$order = array_map( static fn( string $t ): int => (int) strpos( $mail['html'], $t ), [ '>Owner requests board</p>', '>Dec 14 to 20</p>', '<h1', '>Drawn</p>', 'Open the board', 'Sent on Mondays.<br>' ] );
+		$sorted = $order;
+		sort( $sorted );
+		$this->assertSame( $sorted, $order, 'board name and date above the heading, footer line under the card' );
+		$this->assertGreaterThan( 0, $order[0] );
 		$this->assertLessThan( strpos( $mail['html'], 'Stop these emails' ), strpos( $mail['html'], 'Switch to daily' ) );
 
 		$plain = $this->invites->render_branded( [ 'subject' => 'Hi', 'body' => 'Text', 'link' => 'https://riviantrackr.test/', 'button' => 'Go' ] );
