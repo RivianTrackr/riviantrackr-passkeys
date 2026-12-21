@@ -1689,6 +1689,57 @@ white-space: nowrap;
 	color: var(--rtpk-text-secondary);
 }
 
+/* Off, Daily, Weekly: the design system's neutral segmented control. */
+.rtpk-choice {
+	display: flex;
+	flex-shrink: 0;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 10px;
+	background: var(--rtpk-bg-hover);
+	background: color-mix(in srgb, var(--rtc-page, var(--rtpk-bg-deep)) 93%, var(--rtpk-text));
+}
+
+.rtpk-account .rtpk-choice button {
+	flex: 1 1 auto;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 18px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--rtpk-text-secondary);
+	font: 500 14px/1.2 var(--rtpk-font);
+	letter-spacing: 0;
+	text-transform: none;
+	cursor: pointer;
+}
+
+.rtpk-account .rtpk-choice button:hover {
+	color: var(--rtpk-heading);
+}
+
+.rtpk-account .rtpk-choice button[aria-pressed="true"] {
+	background: var(--rtpk-bg);
+	box-shadow: 0 0 0 1px var(--rtpk-border), 0 1px 2px rgba(20, 18, 12, 0.12);
+	color: var(--rtpk-heading);
+	font-weight: 600;
+}
+
+.rtpk-account .rtpk-choice button:focus-visible {
+	outline: 2px solid var(--rtpk-focus);
+	outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+	.rtpk-notify__row--choice {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+	}
+}
+
 .rtpk-switch {
 	position: relative;
 	display: inline-block;
