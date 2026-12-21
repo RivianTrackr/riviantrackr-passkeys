@@ -104,6 +104,31 @@ final class InviteServiceTest extends TestCase {
 		$this->assertStringContainsString( $link, $email['text'] );
 	}
 
+	public function test_branded_email_takes_its_own_body_dateline_and_footer_link(): void {
+		$args = [
+			'subject'     => 'Last week',
+			'body'        => 'Plain version',
+			'body_html'   => static fn( array $c ): string => '<p class="rtpk-h" style="color:' . $c['heading'] . '">Drawn</p>',
+			'dateline'    => 'Dec 14 to 20',
+			'link'        => 'https://riviantrackr.test/requests/',
+			'button'      => 'Open the board',
+			'fallback'    => false,
+			'manage'      => 'Switch to daily',
+			'manage_url'  => 'https://riviantrackr.test/x',
+			'unsubscribe' => 'https://riviantrackr.test/stop',
+		];
+		$mail = $this->invites->render_branded( $args );
+		$this->assertStringContainsString( '>Drawn</p>', $mail['html'] );
+		$this->assertStringNotContainsString( 'Plain version', $mail['html'] );
+		$this->assertStringContainsString( 'Plain version', $mail['text'] );
+		$this->assertStringContainsString( '>Dec 14 to 20</p>', $mail['html'] );
+		$this->assertStringNotContainsString( 'Button not working', $mail['html'] );
+		$this->assertLessThan( strpos( $mail['html'], 'Stop these emails' ), strpos( $mail['html'], 'Switch to daily' ) );
+
+		$plain = $this->invites->render_branded( [ 'subject' => 'Hi', 'body' => 'Text', 'link' => 'https://riviantrackr.test/', 'button' => 'Go' ] );
+		$this->assertStringContainsString( 'Button not working', $plain['html'], 'other emails keep the fallback link' );
+	}
+
 	public function test_bullet_lines_become_a_list_and_default_message_has_benefits(): void {
 		$c    = $this->invites->palette( 'dark' );
 		$html = $this->invites->body_to_html( "Intro here.\n\n* First perk\n- Second perk\n\nNot a list\n* mixed block", $c );

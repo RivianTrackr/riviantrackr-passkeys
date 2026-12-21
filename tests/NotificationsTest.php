@@ -40,6 +40,33 @@ final class NotificationsTest extends TestCase {
 		$this->assertSame( [], Notifications::normalize( 'nope' ) );
 	}
 
+	public function test_choices_keep_a_known_value_and_draw_buttons(): void {
+		$item = [
+			'id'      => 'summary',
+			'label'   => 'Summary',
+			'set'     => static fn(): bool => true,
+			'value'   => 'weekly',
+			'choices' => [
+				'off'    => [ 'label' => 'Off', 'desc' => 'Nothing.' ],
+				'weekly' => [ 'label' => 'Weekly', 'desc' => 'Mondays.' ],
+				'broken' => 'nope',
+			],
+		];
+		$items = Notifications::normalize( [ $item, [ 'id' => 'one', 'choices' => [ 'a' => [ 'label' => 'A' ] ] ] + $item, [ 'id' => 'odd', 'value' => 'hourly' ] + $item ] );
+		$this->assertSame( [ 'off', 'weekly' ], array_keys( $items['summary']['choices'] ) );
+		$this->assertSame( 'weekly', $items['summary']['value'] );
+		$this->assertSame( 'Mondays.', $items['summary']['desc'], 'the line follows the choice' );
+		$this->assertSame( 'off', $items['odd']['value'], 'an unknown value reads as the first choice' );
+		$this->assertSame( [], $items['one']['choices'], 'one choice is no choice' );
+
+		$GLOBALS['rtpk_test_filter_hooks'][ Notifications::FILTER ] = static fn( array $items ): array => array_merge( $items, [ $item ] );
+		$html = ( new Notifications( new Settings() ) )->render( new WP_User( 7 ) );
+		$this->assertStringContainsString( 'data-rtpk-notify-choice="summary"', $html );
+		$this->assertMatchesRegularExpression( '/value="weekly"[^>]*aria-pressed="true"/', $html );
+		$this->assertMatchesRegularExpression( '/value="off"[^>]*aria-pressed="false"/', $html );
+		$this->assertStringNotContainsString( 'data-rtpk-notify="summary"', $html, 'no switch beside it' );
+	}
+
 	public function test_replies_are_on_until_turned_off(): void {
 		$this->assertTrue( Notifications::replies_on( 7 ) );
 

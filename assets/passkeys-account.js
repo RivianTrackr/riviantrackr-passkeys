@@ -310,6 +310,41 @@
 			});
 		});
 
+		// Off, Daily, Weekly: the pressed button moves at once and moves back if the save fails.
+		toArray(root.querySelectorAll('[data-rtpk-notify-choice]')).forEach(function (group) {
+			var buttons = toArray(group.querySelectorAll('button'));
+			var desc = document.getElementById(group.getAttribute('aria-describedby') || '');
+			function pick(button) {
+				buttons.forEach(function (b) {
+					b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+				});
+				if (desc) {
+					desc.textContent = button.getAttribute('data-desc');
+				}
+			}
+			buttons.forEach(function (button) {
+				button.addEventListener('click', function () {
+					var before = group.querySelector('[aria-pressed="true"]');
+					if (button === before || group.getAttribute('aria-busy') === 'true') {
+						return;
+					}
+					group.setAttribute('aria-busy', 'true');
+					pick(button);
+					api('account/notifications', { id: group.getAttribute('data-rtpk-notify-choice'), value: button.value })
+						.then(function () {
+							showMsg(msg, '', '');
+						})
+						.catch(function (err) {
+							pick(before);
+							showMsg(msg, describe(err), 'error');
+						})
+						.then(function () {
+							group.removeAttribute('aria-busy');
+						});
+				});
+			});
+		});
+
 		/* ------------------------------------------- overview hints */
 
 		var hintsHide = root.querySelector('[data-rtpk-hints-hide]');

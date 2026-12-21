@@ -296,3 +296,29 @@ test('hiding the overview hints hides the line and saves it, and puts it back on
 	assert.equal(document.querySelector('[data-rtpk-hints]').hidden, false, 'back after an error');
 	assert.equal(document.querySelector('[data-rtpk-msg]').textContent, 'Nope');
 });
+
+test('a notification choice saves its value, swaps the line and moves back on failure', async () => {
+	const row = '<p id="d">Nothing.</p><div role="group" data-rtpk-notify-choice="summary" aria-describedby="d">'
+		+ '<button type="button" value="off" data-desc="Nothing." aria-pressed="true">Off</button>'
+		+ '<button type="button" value="weekly" data-desc="Mondays." aria-pressed="false">Weekly</button></div>';
+	const withRow = markup().replace('<a data-rtpk-goto="security" href="#security">Passkeys</a>', row);
+	const pressed = (document) => document.querySelector('[data-rtpk-notify-choice] [aria-pressed="true"]').value;
+
+	let fetch = mockFetch({ 'POST account/notifications': { id: 'summary', value: 'weekly' } });
+	let { document } = page(withRow, ['passkeys-account'], { fetch, globals });
+	document.querySelector('button[value="off"]').click();
+	assert.equal(fetch.calls.length, 0, 'the picked choice does nothing');
+	document.querySelector('button[value="weekly"]').click();
+	assert.equal(pressed(document), 'weekly');
+	assert.equal(document.getElementById('d').textContent, 'Mondays.');
+	await flush();
+	assert.deepEqual(fetch.calls[0].body, { id: 'summary', value: 'weekly' });
+
+	fetch = mockFetch({ 'POST account/notifications': { status: 500, body: { code: 'x', message: 'Nope' } } });
+	({ document } = page(withRow, ['passkeys-account'], { fetch, globals }));
+	document.querySelector('button[value="weekly"]').click();
+	await flush();
+	assert.equal(pressed(document), 'off');
+	assert.equal(document.getElementById('d').textContent, 'Nothing.');
+	assert.equal(document.querySelector('[data-rtpk-msg]').textContent, 'Nope');
+});
