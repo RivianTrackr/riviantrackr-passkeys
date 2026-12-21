@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 1.20.0 - 2026-12-21
 
 ### Added
-- **Choices on the Notifications tab.** An email can offer more than on and off. A plugin passes `choices` (value => label and one line) and `value` through `riviantrackr_passkeys_notifications`, and the row shows the design system's neutral segmented control, full width under the text on phones. The line under the name follows the choice. REST `POST account/notifications` takes `value` for these. `Notifications::CHOICES` tells other plugins this is supported. Owner requests 1.5.0 uses it for its summary email.
+- **Choices on the Notifications tab.** An email can offer more than on and off. A plugin passes `choices` (value => label and one line) and `value` through `riviantrackr_passkeys_notifications`, and the row shows the design system's neutral segmented control, full width under the text on phones. The line under the name follows the choice. REST `POST account/notifications` takes `value` for these. `Notifications::CHOICES` tells other plugins this is supported. Owner requests 1.4.0 uses it for its summary email.
 - **Richer branded emails.** `InviteService::render_branded()` takes an own HTML body drawn from the palette (`body_html`), a date under the heading (`dateline`), a second footer link (`manage`, `manage_url`) and `fallback => false` to leave out the "Button not working?" link. Class `rtpk-line` switches a divider's color in dark mode. Existing emails are unchanged.
 
 ## 1.19.0 - 2026-12-16

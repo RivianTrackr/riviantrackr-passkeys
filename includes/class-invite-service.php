@@ -403,7 +403,7 @@ final class InviteService {
 	 *                                       dateline (a small date under the heading),
 	 *                                       body_html (callable( array $palette ): string, escaped HTML drawn in place of body),
 	 *                                       fallback (false leaves out the "Button not working?" link).
-	 * @param array|null           $template Optional overrides: logo_id, theme.
+	 * @param array|null          $template Optional overrides: logo_id, theme.
 	 * @return array{subject:string,html:string,text:string}
 	 */
 	public function render_branded( array $args, ?array $template = null ): array {
@@ -419,9 +419,9 @@ final class InviteService {
 		// An extra footer link before "Stop these emails", like "Switch to weekly".
 		$manage     = (string) ( $args['manage'] ?? '' );
 		$manage_url = (string) ( $args['manage_url'] ?? '' );
-		$site     = (string) get_bloginfo( 'name' );
-		$home     = home_url( '/' );
-		$font     = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+		$site       = (string) get_bloginfo( 'name' );
+		$home       = home_url( '/' );
+		$font       = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 		// A caller with a richer layout (a list of links) draws its own body
 		// from the palette and escapes it; `body` stays the plain-text version.

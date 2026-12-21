@@ -60,11 +60,11 @@ final class Notifications {
 				'callback'            => [ $this, 'rest_set' ],
 				'permission_callback' => static fn(): bool => is_user_logged_in(),
 				'args'                => [
-					'id' => [
+					'id'    => [
 						'type'     => 'string',
 						'required' => true,
 					],
-					'on' => [
+					'on'    => [
 						'type' => 'boolean',
 					],
 					'value' => [
@@ -87,9 +87,9 @@ final class Notifications {
 		if ( null === $item ) {
 			return new \WP_Error( 'rtpk_notify_unknown', __( 'That setting is not available.', 'riviantrackr-passkeys' ), [ 'status' => 404 ] );
 		}
-		$key  = [] !== $item['choices'] ? 'value' : 'on';
-		$raw  = $request->get_param( $key );
-		$new  = 'value' === $key ? sanitize_key( (string) $raw ) : rest_sanitize_boolean( $raw );
+		$key = [] !== $item['choices'] ? 'value' : 'on';
+		$raw = $request->get_param( $key );
+		$new = 'value' === $key ? sanitize_key( (string) $raw ) : rest_sanitize_boolean( $raw );
 		if ( null === $raw || ( 'value' === $key && ! isset( $item['choices'][ $new ] ) ) ) {
 			return new \WP_Error( 'rtpk_notify_value', __( 'That choice is not available.', 'riviantrackr-passkeys' ), [ 'status' => 400 ] );
 		}
