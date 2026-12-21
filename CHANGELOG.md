@@ -5,6 +5,11 @@ All notable changes to RivianTrackr Passkeys will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.20.1 - 2026-12-21
+
+### Changed
+- **Branded emails can say what they are about.** `render_branded()` takes `kicker` (a line above the heading) and `footer` (a line under the card), and `dateline` moved above the heading. Without a footnote or fallback link the button no longer leaves a gap under it. Only the Owner requests summary uses these; other emails are unchanged.
+
 ## 1.20.0 - 2026-12-21
 
 ### Added
