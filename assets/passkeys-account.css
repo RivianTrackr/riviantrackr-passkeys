@@ -608,7 +608,7 @@ html[data-rt-theme="light"] .rtpk-ov-hint {
 	background: var(--rtpk-bg-input);
 	color: var(--rtpk-text);
 	font: inherit;
-	font-size: 15px;
+	font-size: 16px;
 	line-height: 1.4;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 	-webkit-appearance: none;
@@ -948,12 +948,13 @@ white-space: nowrap;
 }
 
 /* Signed-out state */
+/* Empty state spec: a heading, one sentence and the next step. No icon. */
 .rtpk-account__signed-out {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 12px;
-	padding: 40px 24px;
+	gap: 8px;
+	padding: 28px 20px;
 	border: 1px solid var(--rtpk-border);
 	border-radius: var(--rtpk-radius-card);
 	background: var(--rtpk-bg);
@@ -961,15 +962,23 @@ white-space: nowrap;
 	color: var(--rtpk-text-secondary);
 }
 
-.rtpk-account__signed-out .rtpk-icon {
-	width: 40px;
-	height: 40px;
-	color: var(--rtpk-text-muted);
+.rtpk-account__signed-out .rtpk-account__empty-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--rtpk-heading);
+	text-wrap: balance;
 }
 
 .rtpk-account__signed-out p {
 	margin: 0;
-	font-size: 15px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.rtpk-account__signed-out .rtpk-btn {
+	margin-top: 8px;
 }
 
 /* Responsive */

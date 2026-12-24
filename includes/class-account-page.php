@@ -376,8 +376,8 @@ final class AccountPage {
 		if ( ! is_user_logged_in() ) {
 			$login = wp_login_url( get_permalink() ?: home_url( '/' ) );
 			return $heading . '<div class="rtpk-account' . ( $light ? ' is-light' : '' ) . ' is-signed-out"><div class="rtpk-account__signed-out">'
-				. self::icon( 'user' )
-				. '<p>' . esc_html__( 'Sign in to see your account.', 'riviantrackr-passkeys' ) . '</p>'
+				. '<h2 class="rtpk-account__empty-title">' . esc_html__( 'Sign in to see your account', 'riviantrackr-passkeys' ) . '</h2>'
+				. '<p>' . esc_html__( 'Your garage, tire reviews and saved tires are here.', 'riviantrackr-passkeys' ) . '</p>'
 				. '<a class="rtpk-btn rtpk-btn--primary" href="' . esc_url( $login ) . '">' . esc_html__( 'Sign in', 'riviantrackr-passkeys' ) . '</a>'
 				. self::join_line( $this->settings->register_page_url() )
 				. '</div></div>';
