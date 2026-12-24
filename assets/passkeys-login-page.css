@@ -176,7 +176,7 @@ html[data-rt-theme="light"] .rtpk-login-page {
 	background: var(--rtpk-bg-input);
 	color: var(--rtpk-text);
 	font: inherit;
-	font-size: 15px;
+	font-size: 16px;
 	line-height: 1.4;
 	box-shadow: none;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;

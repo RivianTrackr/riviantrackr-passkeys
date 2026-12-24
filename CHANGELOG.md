@@ -5,6 +5,12 @@ All notable changes to RivianTrackr Passkeys will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.20.2 - 2026-12-24
+
+### Changed
+- **Form fields are 16px.** The comment form, sign in, sign up, password reset, the account forms, the passkey rename field and the branded wp-login.php fields were 14 to 15px, so iPhones zoomed in when you tapped them.
+- **My Account, signed out, follows the empty state spec.** The large person icon is gone. The card now has a heading ("Sign in to see your account"), one line, the Sign in button and the join link.
+
 ## 1.20.1 - 2026-12-21
 
 ### Changed

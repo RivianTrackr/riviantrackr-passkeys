@@ -167,7 +167,7 @@ html[data-rt-theme="light"] .rtpk-comments {
 	background: var(--rtpk-c-input);
 	color: var(--rtpk-c-text);
 	font: inherit;
-	font-size: 15px;
+	font-size: 16px;
 	box-shadow: none;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
