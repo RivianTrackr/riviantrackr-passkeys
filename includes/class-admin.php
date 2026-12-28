@@ -325,6 +325,17 @@ final class Admin {
 						</div>
 						<div class="rtpk-field-row rtpk-field-row--toggle">
 							<div>
+								<span class="rtpk-field-label"><?php esc_html_e( 'Ask for a tire review after a vehicle is added', 'riviantrackr-passkeys' ); ?></span>
+								<p class="rtpk-field-description"><?php esc_html_e( 'Emails a member 24 hours after they add a Rivian to their garage, with a link to review its tires in the Tire Guide. Sent once per vehicle, and not for tires they already reviewed. Members can turn it off under Notifications in My account. Vehicles added while this is off are not emailed about.', 'riviantrackr-passkeys' ); ?></p>
+							</div>
+							<label class="rtpk-toggle">
+								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[tire_review_email]" value="1" <?php checked( ! empty( $o['tire_review_email'] ) ); ?>>
+								<span class="rtpk-toggle__track"><span class="rtpk-toggle__thumb"></span></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Send the tire review email', 'riviantrackr-passkeys' ); ?></span>
+							</label>
+						</div>
+						<div class="rtpk-field-row rtpk-field-row--toggle">
+							<div>
 								<span class="rtpk-field-label"><?php esc_html_e( 'Let members delete their own account', 'riviantrackr-passkeys' ); ?></span>
 								<p class="rtpk-field-description"><?php esc_html_e( 'The account page’s “Your data” tab removes the account immediately for members without editing rights (after they type their username). Off, or for editors and administrators, it files a standard erasure request under Tools → Erase Personal Data for you to approve instead. Data export requests always go to Tools → Export Personal Data.', 'riviantrackr-passkeys' ); ?></p>
 							</div>

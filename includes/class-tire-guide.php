@@ -87,6 +87,84 @@ final class TireGuide {
 	}
 
 	/**
+	 * The tire guide's review page, with a tire preselected when given.
+	 */
+	public static function review_url( string $tire_id = '' ): string {
+		if ( class_exists( 'RTG_Tire_Review' ) && method_exists( 'RTG_Tire_Review', 'url' ) ) {
+			return (string) \RTG_Tire_Review::url( $tire_id );
+		}
+		$settings = get_option( 'rtg_settings', [] );
+		$slug     = is_array( $settings ) ? sanitize_title( (string) ( $settings['tire_review_slug'] ?? '' ) ) : '';
+		$url      = home_url( '/' . ( '' !== $slug ? $slug : 'tire-review' ) . '/' );
+		return '' !== $tire_id ? add_query_arg( [ 'tire' => rawurlencode( $tire_id ) ], $url ) : $url;
+	}
+
+	/**
+	 * The factory tire Rivian owners most likely run in a size, with how many
+	 * approved reviews it has, or null when the guide lists none.
+	 *
+	 * @return array{tire_id:string,tire:string,image:string,reviews:int}|null
+	 */
+	public static function factory_tire( string $size ): ?array {
+		if ( '' === $size || ! self::supports_reviews() || ! self::table_exists( 'rtg_tires' ) || ! self::table_exists( 'rtg_ratings' ) ) {
+			return null;
+		}
+		global $wpdb;
+		$tires   = $wpdb->prefix . 'rtg_tires';
+		$ratings = $wpdb->prefix . 'rtg_ratings';
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table names come from $wpdb->prefix.
+		$row = self::pick_factory( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$tires} WHERE size = %s", $size ), ARRAY_A ) );
+		if ( null === $row ) {
+			return null;
+		}
+		$reviews = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$ratings} WHERE tire_id = %s AND review_status = 'approved'", $row['tire_id'] ) );
+		// phpcs:enable
+		return [
+			'tire_id' => (string) $row['tire_id'],
+			'tire'    => self::tire_label( $row ),
+			'image'   => (string) ( $row['image'] ?? '' ),
+			'reviews' => $reviews,
+		];
+	}
+
+	/**
+	 * From tires in one size, the factory one (tagged OEM) on the most
+	 * vehicles. Pure.
+	 *
+	 * @param array<int,mixed> $rows Tire rows.
+	 * @return array<string,mixed>|null
+	 */
+	public static function pick_factory( array $rows ): ?array {
+		$best = null;
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || empty( $row['tire_id'] ) || ! in_array( 'OEM', array_map( 'trim', explode( ',', strtoupper( (string) ( $row['tags'] ?? '' ) ) ) ), true ) ) {
+				continue;
+			}
+			if ( null === $best || (int) ( $row['roamer_vehicle_count'] ?? 0 ) > (int) ( $best['roamer_vehicle_count'] ?? 0 ) ) {
+				$best = $row;
+			}
+		}
+		return $best;
+	}
+
+	/**
+	 * The sizes of every tire the member has rated or reviewed.
+	 *
+	 * @return string[]
+	 */
+	public static function reviewed_sizes( int $user_id ): array {
+		if ( ! self::is_active() || ! self::table_exists( 'rtg_ratings' ) || ! self::table_exists( 'rtg_tires' ) ) {
+			return [];
+		}
+		global $wpdb;
+		$ratings = $wpdb->prefix . 'rtg_ratings';
+		$tires   = $wpdb->prefix . 'rtg_tires';
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table names come from $wpdb->prefix.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT t.size FROM {$ratings} r INNER JOIN {$tires} t ON t.tire_id = r.tire_id WHERE r.user_id = %d", $user_id ), ARRAY_A );
+		return array_values( array_filter( array_map( static fn( $row ): string => Garage::normalize_size( (string) ( $row['size'] ?? '' ) ), $rows ) ) );
+	}
+
+	/**
 	 * "Brand Model" label for a tire row, falling back to the tire ID.
 	 *
 	 * @param array<string,mixed> $row Row with brand/model (and tire_id).

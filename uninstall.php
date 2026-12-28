@@ -18,6 +18,7 @@ global $wpdb;
 $rtpk_options = get_option( 'riviantrackr_passkeys_options', [] );
 
 wp_clear_scheduled_hook( 'riviantrackr_passkeys_purge_signups' );
+wp_unschedule_hook( 'riviantrackr_passkeys_tire_review_email' );
 
 // Challenges and rate-limit buckets are always safe to purge.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -39,7 +40,7 @@ delete_option( 'riviantrackr_passkeys_db_version' );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s )",
+		"DELETE FROM {$wpdb->usermeta} WHERE meta_key IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s )",
 		'riviantrackr_passkeys_user_handle',
 		'riviantrackr_passkeys_invite',
 		'riviantrackr_passkeys_invited_at',
@@ -49,7 +50,9 @@ $wpdb->query(
 		'riviantrackr_passkeys_checklists',
 		'riviantrackr_passkeys_two_step',
 		'riviantrackr_passkeys_two_step_setup',
-		'riviantrackr_passkeys_comment_badge'
+		'riviantrackr_passkeys_comment_badge',
+		'riviantrackr_passkeys_tire_review_ask',
+		'riviantrackr_passkeys_tire_review_emails'
 	)
 );
 
