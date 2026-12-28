@@ -42,6 +42,7 @@ final class Settings {
 			'self_delete'       => true,
 			'comment_prompt'    => true,
 			'comment_layout'    => true,
+			'tire_review_email' => false,
 		];
 	}
 
@@ -200,6 +201,13 @@ final class Settings {
 	}
 
 	/**
+	 * Email members a day after they add a vehicle, asking for a tire review.
+	 */
+	public function sends_tire_review_email(): bool {
+		return ! empty( $this->get( 'tire_review_email' ) );
+	}
+
+	/**
 	 * Whether wp-login.php's login/register/reset screens should be sent to
 	 * the custom pages. Cheap enough to call at plugins_loaded: no permalink
 	 * lookup, just the stored toggle and page IDs.
@@ -309,6 +317,7 @@ final class Settings {
 		$out['self_delete']       = ! empty( $input['self_delete'] );
 		$out['comment_prompt']    = ! empty( $input['comment_prompt'] );
 		$out['comment_layout']    = ! empty( $input['comment_layout'] );
+		$out['tire_review_email'] = ! empty( $input['tire_review_email'] );
 
 		if ( $out['redirect_wp_login'] && 0 === $out['login_page_id'] && 0 === $out['reset_page_id'] && function_exists( 'add_settings_error' ) ) {
 			add_settings_error(

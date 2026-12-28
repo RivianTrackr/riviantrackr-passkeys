@@ -57,6 +57,7 @@ function rtpk_test_reset(): void {
 	$GLOBALS['rtpk_test_options']    = [];
 	$GLOBALS['rtpk_test_transients'] = [];
 	$GLOBALS['rtpk_test_usermeta']   = [];
+	$GLOBALS['rtpk_test_cron']       = [];
 	$GLOBALS['rtpk_test_errors']     = [];
 	$GLOBALS['rtpk_test_users']      = [];
 	$GLOBALS['rtpk_test_mail']       = [];
@@ -96,6 +97,22 @@ function update_option( $name, $value ) {
 function delete_option( $name ) {
 	unset( $GLOBALS['rtpk_test_options'][ $name ] );
 	return true;
+}
+
+/* ------------------------------------------------------------------ cron */
+
+$GLOBALS['rtpk_test_cron'] = [];
+
+function wp_schedule_single_event( $timestamp, $hook, $args = [] ) {
+	$GLOBALS['rtpk_test_cron'][] = [ $timestamp, $hook, $args ];
+	return true;
+}
+function wp_clear_scheduled_hook( $hook, $args = [] ) {
+	$GLOBALS['rtpk_test_cron'] = array_values( array_filter( $GLOBALS['rtpk_test_cron'], static fn( array $e ): bool => $e[1] !== $hook || $e[2] !== $args ) );
+	return 0;
+}
+function number_format_i18n( $number, $decimals = 0 ) {
+	return number_format( (float) $number, $decimals );
 }
 
 /* ------------------------------------------------------------- transients */

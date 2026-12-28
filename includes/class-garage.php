@@ -24,13 +24,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * and in the browser from `window.riviantrackrGarage` (script handle
  * `riviantrackr-garage`, printed in the head of every front-end page).
- * `riviantrackr_garage_updated` fires after every change.
+ * `riviantrackr_garage_updated` fires after every change, and
+ * `riviantrackr_garage_vehicle_added` after a vehicle is added.
  */
 final class Garage {
 
 	public const META         = 'riviantrackr_passkeys_garage';
 	public const FILTER       = 'riviantrackr_garage';
 	public const UPDATED      = 'riviantrackr_garage_updated';
+	public const ADDED        = 'riviantrackr_garage_vehicle_added';
 	public const SCRIPT       = 'riviantrackr-garage';
 	public const SHORTCODE    = 'riviantrackr_garage_cta';
 	public const MAX_VEHICLES = 5;
@@ -358,6 +360,14 @@ final class Garage {
 			$stored['default'] = $id;
 		}
 		self::save( $user_id, $stored );
+
+		/**
+		 * Fires after a member added a vehicle to their garage.
+		 *
+		 * @param int    $user_id The member.
+		 * @param string $id      The new vehicle's id.
+		 */
+		do_action( 'riviantrackr_garage_vehicle_added', $user_id, $id );
 		return $id;
 	}
 

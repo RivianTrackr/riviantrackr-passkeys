@@ -404,6 +404,7 @@ final class InviteService {
 	 *                                       dateline (a small date above the heading),
 	 *                                       footer (a line under the card, before the links),
 	 *                                       body_html (callable( array $palette ): string, escaped HTML drawn in place of body),
+	 *                                       footnote_link + footnote_url (a link that ends the footnote),
 	 *                                       fallback (false leaves out the "Button not working?" link).
 	 * @param array|null          $template Optional overrides: logo_id, theme.
 	 * @return array{subject:string,html:string,text:string}
@@ -422,6 +423,9 @@ final class InviteService {
 		$manage     = (string) ( $args['manage'] ?? '' );
 		$manage_url = (string) ( $args['manage_url'] ?? '' );
 		$footer     = (string) ( $args['footer'] ?? '' );
+		// A link that ends the footnote, like "Find your tire".
+		$note_link  = (string) ( $args['footnote_link'] ?? '' );
+		$note_url   = (string) ( $args['footnote_url'] ?? '' );
 		$site       = (string) get_bloginfo( 'name' );
 		$home       = home_url( '/' );
 		$font       = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
@@ -460,7 +464,8 @@ final class InviteService {
 		}
 
 		$footnote_html = '' !== $footnote
-			? '<p class="rtpk-s" style="margin:0 0 10px;font-size:13px;line-height:1.5;color:' . $c['secondary'] . ';">' . esc_html( $footnote ) . '</p>'
+			? '<p class="rtpk-s" style="margin:0 0 10px;font-size:13px;line-height:1.5;color:' . $c['secondary'] . ';">' . esc_html( $footnote )
+				. ( '' !== $note_url && '' !== $note_link ? ' <a href="' . esc_url( $note_url ) . '" class="rtpk-l" style="color:' . $c['link'] . ';">' . esc_html( $note_link ) . '</a>' : '' ) . '</p>'
 			: '';
 
 		$html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
@@ -493,7 +498,7 @@ final class InviteService {
 			$text .= "\n\n" . ( '' !== $button ? $button . ': ' : '' ) . $link;
 		}
 		if ( '' !== $footnote ) {
-			$text .= "\n\n" . $footnote;
+			$text .= "\n\n" . $footnote . ( '' !== $note_url && '' !== $note_link ? ' ' . $note_link . ': ' . $note_url : '' );
 		}
 		if ( '' !== $unsub ) {
 			$text .= "\n\n" . __( 'Stop these emails', 'riviantrackr-passkeys' ) . ': ' . $unsub;

@@ -44,6 +44,7 @@ final class Plugin {
 	private CommentPrompt $comments;
 	private TwoStep $two_step;
 	private Comments $comment_list;
+	private TireReviewEmail $tire_review;
 
 	public static function instance(): Plugin {
 		if ( null === self::$instance ) {
@@ -82,6 +83,7 @@ final class Plugin {
 		$this->comments         = new CommentPrompt( $this->settings, $this->signup );
 		$this->two_step         = new TwoStep( $this->limiter, $this->settings );
 		$this->comment_list     = new Comments( $this->settings, $this->signup, $this->invites, $this->emails );
+		$this->tire_review      = new TireReviewEmail( $this->settings, $this->invites, $this->emails );
 		$this->admin            = new Admin( $this->settings, $this->store, $this->signup );
 	}
 
@@ -116,6 +118,7 @@ final class Plugin {
 		$this->comments->register_hooks();
 		$this->two_step->register_hooks();
 		$this->comment_list->register_hooks();
+		$this->tire_review->register_hooks();
 		( new Analytics() )->register_hooks();
 
 		if ( is_admin() ) {
