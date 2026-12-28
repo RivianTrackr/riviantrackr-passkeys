@@ -151,7 +151,8 @@ final class TireReviewEmail {
 	/**
 	 * When the newest of these vehicles was added, 0 when unknown.
 	 *
-	 * @param string[] $ids Vehicle ids.
+	 * @param int      $user_id The member.
+	 * @param string[] $ids     Vehicle ids.
 	 */
 	private static function last_added( int $user_id, array $ids ): int {
 		$last = 0;
@@ -281,7 +282,7 @@ final class TireReviewEmail {
 			$car = $vehicles[0]['model_label'];
 			/* translators: %s: vehicle, like R1S */
 			$subject = sprintf( __( 'How are the tires on your %s?', 'riviantrackr-passkeys' ), $car );
-			$added = $new
+			$added   = $new
 				/* translators: %s: vehicle, like R1S */
 				? sprintf( __( 'You added your %s to your garage yesterday.', 'riviantrackr-passkeys' ), $car )
 				/* translators: %s: vehicle, like R1S */
