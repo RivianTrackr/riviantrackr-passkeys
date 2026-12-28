@@ -424,11 +424,11 @@ final class InviteService {
 		$manage_url = (string) ( $args['manage_url'] ?? '' );
 		$footer     = (string) ( $args['footer'] ?? '' );
 		// A link that ends the footnote, like "Find your tire".
-		$note_link  = (string) ( $args['footnote_link'] ?? '' );
-		$note_url   = (string) ( $args['footnote_url'] ?? '' );
-		$site       = (string) get_bloginfo( 'name' );
-		$home       = home_url( '/' );
-		$font       = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+		$note_link = (string) ( $args['footnote_link'] ?? '' );
+		$note_url  = (string) ( $args['footnote_url'] ?? '' );
+		$site      = (string) get_bloginfo( 'name' );
+		$home      = home_url( '/' );
+		$font      = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 		// A caller with a richer layout (a list of links) draws its own body
 		// from the palette and escapes it; `body` stays the plain-text version.
