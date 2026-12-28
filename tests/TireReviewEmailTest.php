@@ -180,9 +180,10 @@ final class TireReviewEmailTest extends TestCase {
 		$this->assertSame( 1, $dry['skipped']['off'] );
 		$this->assertSame( [], $GLOBALS['rtpk_test_cron'], 'a dry run queues nothing' );
 
-		$this->assertSame( $dry['queued'], TireReviewEmail::queue_existing( false )['queued'] );
+		$start = time() + 7200;
+		$this->assertSame( $dry['queued'], TireReviewEmail::queue_existing( false, $start )['queued'] );
 		$times = array_column( $GLOBALS['rtpk_test_cron'], 0 );
-		$this->assertEqualsWithDelta( time(), $times[9], 2 );
+		$this->assertSame( [ $start, $start ], [ $times[0], $times[9] ] );
 		$this->assertSame( $fresh + DAY_IN_SECONDS, $times[10], 'a new car keeps its 24 hours' );
 		$this->assertSame( 11, TireReviewEmail::queue_existing( false )['skipped']['waiting'] );
 

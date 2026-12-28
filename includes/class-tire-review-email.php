@@ -102,10 +102,12 @@ final class TireReviewEmail {
 	 * 24 hours. Members already waiting or asked are left alone, so running it
 	 * again adds nobody twice.
 	 *
-	 * @param bool $dry Only work out who would be queued.
+	 * @param bool $dry   Only work out who would be queued.
+	 * @param int  $start When to start sending (Unix time), 0 for now.
 	 * @return array{queued:int[],skipped:array<string,int>} Member ids, and how many were skipped by reason.
 	 */
-	public static function queue_existing( bool $dry = true ): array {
+	public static function queue_existing( bool $dry = true, int $start = 0 ): array {
+		$start   = max( $start, time() );
 		$queued  = [];
 		$skipped = [
 			'off'      => 0,
@@ -134,7 +136,7 @@ final class TireReviewEmail {
 				++$skipped['reviewed'];
 			} else {
 				if ( ! $dry ) {
-					$slot             = time() + MINUTE_IN_SECONDS * (int) floor( count( $queued ) / 10 );
+					$slot             = $start + MINUTE_IN_SECONDS * (int) floor( count( $queued ) / 10 );
 					$state['waiting'] = array_column( $vehicles, 'id' );
 					update_user_meta( $user_id, self::STATE_META, $state );
 					wp_schedule_single_event( max( $slot, self::last_added( $user_id, $state['waiting'] ) + self::DELAY ), self::EVENT, [ $user_id ] );
