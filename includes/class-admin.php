@@ -326,7 +326,7 @@ final class Admin {
 						<div class="rtpk-field-row rtpk-field-row--toggle">
 							<div>
 								<span class="rtpk-field-label"><?php esc_html_e( 'Ask for a tire review after a vehicle is added', 'riviantrackr-passkeys' ); ?></span>
-								<p class="rtpk-field-description"><?php esc_html_e( 'Emails a member 24 hours after they add a Rivian to their garage, with a link to review its tires in the Tire Guide. Sent once per vehicle, and not for tires they already reviewed. Members can turn it off under Notifications in My account. Vehicles added while this is off are never emailed about.', 'riviantrackr-passkeys' ); ?></p>
+								<p class="rtpk-field-description"><?php esc_html_e( 'Emails a member 24 hours after they add a Rivian to their garage, with a link to review its tires in the Tire Guide. Sent once per vehicle, and not for tires they already reviewed. Members can turn it off under Notifications in My account. Vehicles added while this is off are not emailed about.', 'riviantrackr-passkeys' ); ?></p>
 							</div>
 							<label class="rtpk-toggle">
 								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[tire_review_email]" value="1" <?php checked( ! empty( $o['tire_review_email'] ) ); ?>>

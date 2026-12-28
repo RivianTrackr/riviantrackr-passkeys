@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * gets the Tire Guide's factory tire in that size as the likely one; any
  * other wheel gets a link to look the tire up.
  *
+ * `queue_existing()` asks the members whose garage was there before the email
+ * was, once, spread over several minutes. Run it by hand (wp eval).
+ *
  * Off until `tire_review_email` is turned on under Settings → Passkeys.
  */
 final class TireReviewEmail {
@@ -91,6 +94,73 @@ final class TireReviewEmail {
 		// Saved before sending, so a run that dies half way can't email twice.
 		update_user_meta( $user_id, self::STATE_META, $state );
 		return null !== $mail && $this->invites->deliver( $mail );
+	}
+
+	/**
+	 * Queue every member with a garage who was never asked, ten a minute, by
+	 * the same rules as send(). A vehicle added less than a day ago keeps its
+	 * 24 hours. Members already waiting or asked are left alone, so running it
+	 * again adds nobody twice.
+	 *
+	 * @param bool $dry Only work out who would be queued.
+	 * @return array{queued:int[],skipped:array<string,int>} Member ids, and how many were skipped by reason.
+	 */
+	public static function queue_existing( bool $dry = true ): array {
+		$queued  = [];
+		$skipped = [
+			'off'      => 0,
+			'waiting'  => 0,
+			'asked'    => 0,
+			'reviewed' => 0,
+		];
+		$ids     = get_users(
+			[
+				'meta_key'     => Garage::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Run once, by hand.
+				'meta_compare' => 'EXISTS',
+				'fields'       => 'ID',
+				'orderby'      => 'ID',
+			]
+		);
+		foreach ( array_map( 'intval', $ids ) as $user_id ) {
+			$state    = self::state( $user_id );
+			$vehicles = Garage::for_user( $user_id )['vehicles'];
+			if ( ! self::is_on( $user_id ) ) {
+				++$skipped['off'];
+			} elseif ( [] !== $state['waiting'] ) {
+				++$skipped['waiting'];
+			} elseif ( [] !== $state['asked'] ) {
+				++$skipped['asked'];
+			} elseif ( [] === self::to_ask( $vehicles, [], TireGuide::reviewed_sizes( $user_id ) ) ) {
+				++$skipped['reviewed'];
+			} else {
+				if ( ! $dry ) {
+					$slot             = time() + MINUTE_IN_SECONDS * (int) floor( count( $queued ) / 10 );
+					$state['waiting'] = array_column( $vehicles, 'id' );
+					update_user_meta( $user_id, self::STATE_META, $state );
+					wp_schedule_single_event( max( $slot, self::last_added( $user_id, $state['waiting'] ) + self::DELAY ), self::EVENT, [ $user_id ] );
+				}
+				$queued[] = $user_id;
+			}
+		}
+		return [
+			'queued'  => $queued,
+			'skipped' => $skipped,
+		];
+	}
+
+	/**
+	 * When the newest of these vehicles was added, 0 when unknown.
+	 *
+	 * @param string[] $ids Vehicle ids.
+	 */
+	private static function last_added( int $user_id, array $ids ): int {
+		$last = 0;
+		foreach ( Garage::stored( $user_id )['vehicles'] as $vehicle ) {
+			if ( in_array( $vehicle['id'], $ids, true ) && '' !== $vehicle['added'] ) {
+				$last = max( $last, (int) strtotime( $vehicle['added'] . ' UTC' ) );
+			}
+		}
+		return $last;
 	}
 
 	/**
@@ -205,16 +275,22 @@ final class TireReviewEmail {
 		$one   = 1 === count( $tires ) && ! $found['unknown'];
 		$name  = '' !== $user->display_name ? $user->display_name : $user->user_login;
 		$stop  = self::unsubscribe_url( $user );
+		$new   = self::last_added( (int) $user->ID, array_column( $vehicles, 'id' ) ) > time() - 2 * DAY_IN_SECONDS;
 
 		if ( 1 === count( $vehicles ) ) {
 			$car = $vehicles[0]['model_label'];
 			/* translators: %s: vehicle, like R1S */
 			$subject = sprintf( __( 'How are the tires on your %s?', 'riviantrackr-passkeys' ), $car );
-			/* translators: %s: vehicle, like R1S */
-			$added = sprintf( __( 'You added your %s to your garage yesterday.', 'riviantrackr-passkeys' ), $car );
+			$added = $new
+				/* translators: %s: vehicle, like R1S */
+				? sprintf( __( 'You added your %s to your garage yesterday.', 'riviantrackr-passkeys' ), $car )
+				/* translators: %s: vehicle, like R1S */
+				: sprintf( __( 'Your %s is in your RivianTrackr garage.', 'riviantrackr-passkeys' ), $car );
 		} else {
 			$subject = __( 'How are the tires on your Rivians?', 'riviantrackr-passkeys' );
-			$added   = __( 'You just added your Rivians to your garage.', 'riviantrackr-passkeys' );
+			$added   = $new
+				? __( 'You just added your Rivians to your garage.', 'riviantrackr-passkeys' )
+				: __( 'Your Rivians are in your RivianTrackr garage.', 'riviantrackr-passkeys' );
 		}
 
 		/* translators: 1: member's name, 2: "You added your R1S to your garage yesterday." */
@@ -242,7 +318,7 @@ final class TireReviewEmail {
 				'footnote_link' => $one ? __( 'Find your tire', 'riviantrackr-passkeys' ) : '',
 				'footnote_url'  => $one ? self::review_url() : '',
 				'fallback'      => false,
-				'footer'        => __( 'You get this once for each Rivian you add to your garage.', 'riviantrackr-passkeys' ),
+				'footer'        => __( 'You get this once for each Rivian in your garage.', 'riviantrackr-passkeys' ),
 				'manage'        => '' !== $account ? __( 'Email settings', 'riviantrackr-passkeys' ) : '',
 				'manage_url'    => '' !== $account ? $account . '#notifications' : '',
 				'unsubscribe'   => $stop,

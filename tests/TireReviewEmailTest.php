@@ -100,6 +100,7 @@ final class TireReviewEmailTest extends TestCase {
 		$mail = $GLOBALS['rtpk_test_mail'][0];
 		$this->assertSame( 'jose@example.com', $mail['to'] );
 		$this->assertSame( 'How are the tires on your R1S?', $mail['subject'] );
+		$this->assertStringContainsString( 'You added your R1S to your garage yesterday.', $mail['message'] );
 		$this->assertStringContainsString( 'Pirelli Scorpion MS', $mail['message'], 'the factory tire on the most vehicles' );
 		$this->assertStringNotContainsString( 'Defender', $mail['message'] );
 		$this->assertStringContainsString( '275/50R22 on your R1S', $mail['message'] );
@@ -160,6 +161,36 @@ final class TireReviewEmailTest extends TestCase {
 		$this->add( 'r2', [ self::wheel( 10, '255/55R21' ) ] );
 		$this->assertSame( [], $GLOBALS['rtpk_test_cron'], 'turned off before adding' );
 		$this->assertSame( [], $GLOBALS['rtpk_test_mail'] );
+	}
+
+	public function test_existing_garages_are_queued_once_with_their_own_wording(): void {
+		$garage = static fn( string $added ): array => [
+			'default'  => 'a1',
+			'vehicles' => [ [ 'id' => 'a1', 'model' => 'r1s', 'year' => 2025, 'wheels' => [ self::wheel( 5, '275/50R22' ) ], 'added' => $added ] ],
+		];
+		$fresh  = time() - 3600;
+		foreach ( range( 1, 12 ) as $id ) {
+			update_user_meta( $id, Garage::META, $garage( '2026-10-19 19:34:53' ) );
+		}
+		update_user_meta( 12, Garage::META, $garage( gmdate( 'Y-m-d H:i:s', $fresh ) ) );
+		TireReviewEmail::set( 3, false );
+
+		$dry = TireReviewEmail::queue_existing();
+		$this->assertCount( 11, $dry['queued'] );
+		$this->assertSame( 1, $dry['skipped']['off'] );
+		$this->assertSame( [], $GLOBALS['rtpk_test_cron'], 'a dry run queues nothing' );
+
+		$this->assertSame( $dry['queued'], TireReviewEmail::queue_existing( false )['queued'] );
+		$times = array_column( $GLOBALS['rtpk_test_cron'], 0 );
+		$this->assertEqualsWithDelta( time(), $times[9], 2 );
+		$this->assertSame( $fresh + DAY_IN_SECONDS, $times[10], 'a new car keeps its 24 hours' );
+		$this->assertSame( 11, TireReviewEmail::queue_existing( false )['skipped']['waiting'] );
+
+		$this->assertTrue( $this->email->send( 7 ) );
+		$html = $GLOBALS['rtpk_test_mail'][0]['message'];
+		$this->assertStringContainsString( 'Your R1S is in your RivianTrackr garage.', $html );
+		$this->assertStringNotContainsString( 'yesterday', $html );
+		$this->assertSame( 1, TireReviewEmail::queue_existing( false )['skipped']['asked'], 'never asked twice' );
 	}
 
 	public function test_notification_switch_and_unsubscribe_key(): void {
