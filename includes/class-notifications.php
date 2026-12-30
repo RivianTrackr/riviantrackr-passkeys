@@ -236,7 +236,7 @@ final class Notifications {
 			<p class="rtpk-account__desc">
 				<?php
 				/* translators: %s: email address */
-				printf( esc_html__( 'Sent to %s', 'riviantrackr-passkeys' ), '<span class="rtpk-notify__mono">' . esc_html( $user->user_email ) . '</span>' );
+				printf( esc_html__( 'Sent to %s', 'riviantrackr-passkeys' ), esc_html( $user->user_email ) );
 				?>
 			</p>
 			<ul class="rtpk-notify__list">
