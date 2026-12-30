@@ -1622,11 +1622,6 @@ white-space: nowrap;
 	margin-bottom: 0;
 }
 
-.rtpk-notify__mono {
-	font-family: ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-	font-size: 13px;
-}
-
 .rtpk-notify__list {
 	margin: 12px 0 0;
 	padding: 0;
