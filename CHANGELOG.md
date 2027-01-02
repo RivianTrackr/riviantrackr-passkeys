@@ -5,6 +5,14 @@ All notable changes to RivianTrackr Passkeys will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.21.2 - 2027-01-01
+
+### Changed
+- **Comments on your posts.** Members who post an owner request or an article now hear about new comments in a RivianTrackr email with the commenter's name, what they wrote and a link to it. WordPress's own notice only goes to people who moderate comments.
+
+### Added
+- "Comments on your posts" switch on the Notifications tab, on by default.
+
 ## 1.21.1 - 2026-12-29
 
 ### Fixed

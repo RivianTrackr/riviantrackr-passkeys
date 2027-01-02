@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use RivianTrackr\Passkeys\Comments;
 use RivianTrackr\Passkeys\Garage;
+use RivianTrackr\Passkeys\Notifications;
 
 /**
  * The plugin's comment section and reply emails on a real WordPress.
@@ -157,5 +158,42 @@ final class CommentsIntegrationTest extends IntegrationTestCase {
 		Comments::unsubscribe( 'brad@example.com' );
 		$this->assertSame( '', get_comment_meta( $b, Comments::NOTIFY_META, true ) );
 		$this->assertSame( '1', get_comment_meta( $c, Comments::NOTIFY_META, true ) );
+	}
+
+	public function test_a_member_hears_about_comments_on_their_post_without_private_details(): void {
+		update_option( 'comments_notify', 1 );
+		$member = self::factory()->user->create( [ 'role' => 'subscriber', 'user_email' => 'poster@example.com' ] );
+		$post   = self::factory()->post->create( [ 'post_author' => $member, 'post_title' => 'Scheduled climate' ] );
+		$id     = $this->add( [ 'comment_post_ID' => $post, 'comment_author' => 'Jeff', 'comment_author_email' => 'jeff@example.com', 'comment_author_IP' => '192.0.2.10', 'comment_content' => 'Good idea' ] );
+
+		do_action( 'comment_post', $id, 1, [] );
+		do_action( 'comment_post', $id, 1, [] );
+
+		$mail = array_values( array_filter( $this->sent_mail(), static fn( $m ) => 'poster@example.com' === $m['to'][0][0] ) );
+		$this->assertCount( 1, $mail, 'one email, and not WordPress\'s own notice as well' );
+		$this->assertStringContainsString( 'Good idea', $mail[0]['body'] );
+		$all = $mail[0]['header'] . $mail[0]['subject'] . $mail[0]['body'];
+		$this->assertStringNotContainsString( 'jeff@example.com', $all );
+		$this->assertStringNotContainsString( '192.0.2.10', $all );
+	}
+
+	public function test_a_member_can_turn_author_emails_off(): void {
+		update_option( 'comments_notify', 1 );
+		$member = self::factory()->user->create( [ 'role' => 'subscriber', 'user_email' => 'poster@example.com' ] );
+		$post   = self::factory()->post->create( [ 'post_author' => $member ] );
+		$id     = $this->add( [ 'comment_post_ID' => $post, 'comment_author_email' => 'jeff@example.com' ] );
+		Notifications::set_author_comments( $member, false );
+
+		do_action( 'comment_post', $id, 1, [] );
+		$this->assertSame( [], $this->sent_mail(), 'off does not fall back to WordPress\'s notice' );
+	}
+
+	public function test_moderators_keep_the_wordpress_notice(): void {
+		update_option( 'comments_notify', 1 );
+		$admin = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		$post  = self::factory()->post->create( [ 'post_author' => $admin ] );
+		$id    = $this->add( [ 'comment_post_ID' => $post, 'comment_author_email' => 'jeff@example.com' ] );
+		$this->assertTrue( apply_filters( 'notify_post_author', true, $id ) );
+		$this->assertFalse( $this->plugin()->comment_list()->notify_author( $id ) );
 	}
 }
