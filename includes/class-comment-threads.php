@@ -180,7 +180,7 @@ final class CommentThreads {
 	 * @param bool   $opted_in       The parent comment asked for reply emails.
 	 * @param string $parent_email   Email on the parent comment.
 	 * @param string $reply_email    Email on the reply.
-	 * @param bool   $parent_is_post_author The parent is by the post's author, who gets WordPress's own notice.
+	 * @param bool   $parent_is_post_author The parent is by the post's author, who is emailed about every comment.
 	 * @param bool   $already_sent   This reply already sent its email.
 	 */
 	public static function should_notify( bool $opted_in, string $parent_email, string $reply_email, bool $parent_is_post_author, bool $already_sent ): bool {

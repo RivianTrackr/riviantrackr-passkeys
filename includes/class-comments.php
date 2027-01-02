@@ -25,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   garage (members can hide it from the form).
  * - "Email me when someone replies": each approved reply emails the person
  *   it answers once, with a link to stop reply emails for that address.
+ * - A member who posted the page (an owner request, an article) hears about
+ *   new comments in the same branded email. WordPress's own notice, written
+ *   for moderators, only goes to people who moderate comments.
  */
 final class Comments {
 
@@ -36,6 +39,9 @@ final class Comments {
 
 	/** Comment meta on a reply: its email went out. */
 	public const NOTIFIED_META = 'rtpk_notified';
+
+	/** Comment meta: the post's author was emailed about it. */
+	public const AUTHOR_NOTIFIED_META = 'rtpk_author_notified';
 
 	/** User meta: '0' when the member hid their owner tag. */
 	/** Former "show my owner tag" choice; tags always show now. Removed on uninstall. */
@@ -60,6 +66,7 @@ final class Comments {
 		add_action( 'comment_post', [ $this, 'on_comment_post' ], 20, 3 );
 		add_action( 'transition_comment_status', [ $this, 'on_status_change' ], 10, 3 );
 		add_action( 'login_form_' . self::UNSUB_ACTION, [ $this, 'handle_unsubscribe' ] );
+		add_filter( 'notify_post_author', [ $this, 'core_notice' ], PHP_INT_MAX, 2 );
 
 		if ( ! $this->settings->uses_comment_layout() ) {
 			return;
@@ -431,6 +438,7 @@ final class Comments {
 		// phpcs:enable
 		if ( 1 === (int) $approved ) {
 			$this->notify( $comment_id );
+			$this->notify_author( $comment_id );
 		}
 	}
 
@@ -444,7 +452,92 @@ final class Comments {
 	public function on_status_change( $new_status, $old_status, $comment ): void {
 		if ( 'approved' === $new_status && 'approved' !== $old_status && $comment instanceof \WP_Comment ) {
 			$this->notify( (int) $comment->comment_ID );
+			$this->notify_author( (int) $comment->comment_ID );
 		}
+	}
+
+	/**
+	 * WordPress's "New comment on your post" notice only goes to authors who
+	 * moderate comments (notify_post_author). Other authors get
+	 * notify_author(). Editor notes keep their own rule.
+	 *
+	 * @param bool       $notify     Whether to send it.
+	 * @param int|string $comment_id The comment.
+	 */
+	public function core_notice( $notify, $comment_id ): bool {
+		$comment = get_comment( (int) $comment_id );
+		if ( ! $notify || ! $comment instanceof \WP_Comment || 'note' === $comment->comment_type ) {
+			return (bool) $notify;
+		}
+		$author = (int) get_post_field( 'post_author', (int) $comment->comment_post_ID );
+		return $author > 0 && user_can( $author, 'moderate_comments' );
+	}
+
+	/**
+	 * Email a member about a new comment on something they posted, once.
+	 */
+	public function notify_author( int $comment_id ): bool {
+		$comment = get_comment( $comment_id );
+		if ( ! $comment instanceof \WP_Comment || '1' !== (string) $comment->comment_approved || ! in_array( $comment->comment_type, [ '', 'comment' ], true ) ) {
+			return false;
+		}
+		$post   = get_post( (int) $comment->comment_post_ID );
+		$author = $post instanceof \WP_Post ? get_userdata( (int) $post->post_author ) : false;
+		if ( ! $author instanceof \WP_User || user_can( $author, 'moderate_comments' ) || ! self::author_gets_notice( $author )
+			|| (int) $comment->user_id === (int) $author->ID
+			|| ! CommentThreads::should_notify( true, (string) $author->user_email, (string) $comment->comment_author_email, false, (bool) get_comment_meta( $comment_id, self::AUTHOR_NOTIFIED_META, true ) )
+		) {
+			return false;
+		}
+		add_comment_meta( $comment_id, self::AUTHOR_NOTIFIED_META, time(), true );
+
+		$mail = $this->author_email( $comment, $author, $post );
+		return $this->invites->deliver(
+			[
+				'to'      => (string) $author->user_email,
+				'subject' => $mail['subject'],
+				'message' => $mail['html'],
+				'headers' => $this->emails->headers(),
+			]
+		);
+	}
+
+	/**
+	 * Whether a post's author hears about its comments: WordPress's notice
+	 * for moderators, notify_author() for members who left it on.
+	 */
+	private static function author_gets_notice( \WP_User $author ): bool {
+		return (bool) get_option( 'comments_notify' )
+			&& ( user_can( $author, 'moderate_comments' ) || Notifications::author_comments_on( (int) $author->ID ) );
+	}
+
+	/**
+	 * The email for a post's author. The commenter's name and words only,
+	 * the same as the page shows.
+	 *
+	 * @return array{subject:string,html:string,text:string}
+	 */
+	public function author_email( \WP_Comment $comment, \WP_User $author, \WP_Post $post ): array {
+		$title   = wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES );
+		$account = $this->settings->account_page_url();
+		return $this->invites->render_branded(
+			[
+				/* translators: 1: commenter's name, 2: post title */
+				'subject'     => sprintf( __( '%1$s commented on “%2$s”', 'riviantrackr-passkeys' ), (string) $comment->comment_author, $title ),
+				'body'        => sprintf(
+					/* translators: 1: author's name, 2: commenter's name, 3: post title, 4: the comment */
+					__( "Hi %1\$s,\n\n%2\$s left a comment on “%3\$s”:\n\n%4\$s", 'riviantrackr-passkeys' ),
+					(string) $author->display_name,
+					(string) $comment->comment_author,
+					$title,
+					CommentThreads::excerpt( (string) $comment->comment_content )
+				),
+				'link'        => (string) get_comment_link( $comment ),
+				'button'      => __( 'Read the comment', 'riviantrackr-passkeys' ),
+				'footnote'    => __( 'You get an email when someone comments on something you posted.', 'riviantrackr-passkeys' ),
+				'unsubscribe' => '' !== $account ? $account . '#notifications' : '',
+			]
+		);
 	}
 
 	/**
@@ -460,7 +553,9 @@ final class Comments {
 		if ( ! $parent instanceof \WP_Comment || '1' !== (string) $parent->comment_approved || ! $post instanceof \WP_Post ) {
 			return false;
 		}
-		$parent_is_author = (int) $parent->user_id > 0 && (int) $parent->user_id === (int) $post->post_author && (bool) get_option( 'comments_notify' );
+		// The post's author hears about every comment already, so a reply to them isn't a second email.
+		$author           = (int) $parent->user_id > 0 && (int) $parent->user_id === (int) $post->post_author ? get_userdata( (int) $post->post_author ) : false;
+		$parent_is_author = $author instanceof \WP_User && self::author_gets_notice( $author );
 		if ( ! CommentThreads::should_notify(
 			(bool) get_comment_meta( (int) $parent->comment_ID, self::NOTIFY_META, true ),
 			(string) $parent->comment_author_email,

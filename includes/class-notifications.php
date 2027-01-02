@@ -45,6 +45,9 @@ final class Notifications {
 	/** User meta: '0' when the member turned comment reply emails off. */
 	public const REPLY_META = 'riviantrackr_passkeys_reply_emails';
 
+	/** User meta: '0' when the member turned emails about comments on their posts off. */
+	public const AUTHOR_META = 'riviantrackr_passkeys_author_comment_emails';
+
 	public function __construct( private Settings $settings ) {}
 
 	public function register_hooks(): void {
@@ -119,6 +122,17 @@ final class Notifications {
 				'desc'  => __( 'When someone replies to a comment you left.', 'riviantrackr-passkeys' ),
 				'on'    => self::replies_on( (int) $user->ID ),
 				'set'   => [ self::class, 'set_replies' ],
+				'order' => 30,
+			];
+		}
+		// Moderators get WordPress's own notice, which has no switch here.
+		if ( get_option( 'comments_notify' ) && ! user_can( $user, 'moderate_comments' ) ) {
+			$items[] = [
+				'id'    => 'author_comments',
+				'label' => __( 'Comments on your posts', 'riviantrackr-passkeys' ),
+				'desc'  => __( 'When someone comments on a request or article you posted.', 'riviantrackr-passkeys' ),
+				'on'    => self::author_comments_on( (int) $user->ID ),
+				'set'   => [ self::class, 'set_author_comments' ],
 				'order' => 30,
 			];
 		}
@@ -202,6 +216,17 @@ final class Notifications {
 	 */
 	public static function replies_on( int $user_id ): bool {
 		return '0' !== (string) get_user_meta( $user_id, self::REPLY_META, true );
+	}
+
+	/** Emails about comments on a member's own posts are on unless they turned them off. */
+	public static function author_comments_on( int $user_id ): bool {
+		return '0' !== (string) get_user_meta( $user_id, self::AUTHOR_META, true );
+	}
+
+	/** @return true */
+	public static function set_author_comments( int $user_id, bool $on ) {
+		update_user_meta( $user_id, self::AUTHOR_META, $on ? '1' : '0' );
+		return true;
 	}
 
 	/**
